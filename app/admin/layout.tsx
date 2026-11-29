@@ -1,5 +1,8 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -8,6 +11,8 @@ import {
   PlusCircle,
   ExternalLink,
   Store,
+  LogOut,
+  ShieldAlert,
 } from 'lucide-react';
 
 export default function AdminLayout({
@@ -15,6 +20,54 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    // If on the login page itself, don't protect
+    if (pathname === '/admin/login') {
+      setIsAuthenticated(true);
+      return;
+    }
+
+    const auth = localStorage.getItem('shopworld_admin_auth');
+    if (auth === 'true') {
+      setIsAuthenticated(true);
+    } else {
+      setIsAuthenticated(false);
+      router.push('/admin/login');
+    }
+  }, [pathname, router]);
+
+  // If on login page, render login page directly without admin sidebar
+  if (pathname === '/admin/login') {
+    return <>{children}</>;
+  }
+
+  // Loading state while checking auth
+  if (isAuthenticated === null) {
+    return (
+      <div className="min-h-screen bg-[#081621] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-[#02718f] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  // If not authenticated, render redirecting placeholder
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-[#081621] flex items-center justify-center text-white">
+        <p className="text-sm">অ্যাডমিন লগইন পেজে রিডাইরেক্ট করা হচ্ছে...</p>
+      </div>
+    );
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem('shopworld_admin_auth');
+    router.push('/admin/login');
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
       {/* Sidebar */}
@@ -78,8 +131,8 @@ export default function AdminLayout({
           </Link>
         </nav>
 
-        {/* View Live Store */}
-        <div className="p-4 border-t border-gray-800">
+        {/* Live Store Link & Logout */}
+        <div className="p-4 border-t border-gray-800 space-y-2">
           <Link
             href="/"
             target="_blank"
@@ -91,6 +144,14 @@ export default function AdminLayout({
             </span>
             <ExternalLink className="w-3.5 h-3.5 text-gray-400" />
           </Link>
+
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl transition-colors"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            লগআউট (Logout)
+          </button>
         </div>
       </aside>
 

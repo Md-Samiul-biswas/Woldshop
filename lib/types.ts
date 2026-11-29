@@ -21,6 +21,8 @@ export interface Product {
   rating: number;
   rating_count: number;
   stock_status: 'instock' | 'outofstock';
+  in_stock?: boolean;
+  is_flash_deal?: boolean;
   sku?: string;
   attributes?: {
     name: string;

@@ -12,17 +12,139 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
-    // 1. API: Orders endpoint (handles checkout submission directly to WooCommerce)
+    const consumerKey = env.WC_CONSUMER_KEY || 'ck_4b23d4cb4911bee05c9dc0f45fb1a288cf1b675e';
+    const consumerSecret = env.WC_CONSUMER_SECRET || 'cs_cb188ae6afd61485614fa84b54aac5c0f93ae210';
+    const storeUrl = env.WC_STORE_URL || 'https://shop.budgetchoicebd.com';
+    const auth = btoa(`${consumerKey}:${consumerSecret}`);
+
+    const corsHeaders = {
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    };
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { headers: corsHeaders });
+    }
+
+    // 1. GET /api/products - Live products from WooCommerce
+    if (url.pathname === '/api/products' && request.method === 'GET') {
+      try {
+        const wcRes = await fetch(`${storeUrl}/wp-json/wc/v3/products?per_page=100&status=publish`, {
+          headers: {
+            'Authorization': `Basic ${auth}`,
+            'User-Agent': 'ShopWorld-Cloudflare-Worker/1.0',
+          },
+        });
+
+        if (!wcRes.ok) {
+          throw new Error(`WooCommerce responded with status: ${wcRes.status}`);
+        }
+
+        const wcProducts: any = await wcRes.json();
+
+        const formattedProducts = wcProducts.map((p: any) => ({
+          id: p.id,
+          name: p.name,
+          slug: p.slug,
+          price: parseFloat(p.price || p.regular_price || '0'),
+          regular_price: parseFloat(p.regular_price || p.price || '0'),
+          description: p.description?.replace(/<[^>]*>?/gm, '') || p.name,
+          short_description: p.short_description?.replace(/<[^>]*>?/gm, '') || '',
+          images: p.images?.length > 0 
+            ? p.images.map((img: any) => ({ id: img.id, src: img.src, alt: img.alt || p.name }))
+            : [{ id: 1, src: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600', alt: p.name }],
+          categories: p.categories?.map((c: any) => ({ id: c.id, name: c.name, slug: c.slug })) || [],
+          rating: parseFloat(p.average_rating || '5'),
+          rating_count: parseInt(p.rating_count || '1'),
+          in_stock: p.stock_status === 'instock',
+          is_flash_deal: Boolean(p.on_sale),
+        }));
+
+        return new Response(JSON.stringify({ success: true, products: formattedProducts }), {
+          headers: corsHeaders,
+        });
+      } catch (err: any) {
+        return new Response(JSON.stringify({ success: false, error: err.message, products: [] }), {
+          status: 500,
+          headers: corsHeaders,
+        });
+      }
+    }
+
+    // 2. DELETE /api/products/:id - Delete product from WooCommerce
+    if (url.pathname.startsWith('/api/products') && request.method === 'DELETE') {
+      try {
+        const parts = url.pathname.split('/');
+        const id = (parts.length > 2 && parts[2]) ? parts[2] : url.searchParams.get('id');
+
+        if (!id) {
+          return new Response(JSON.stringify({ success: false, error: 'Product ID required' }), {
+            status: 400,
+            headers: corsHeaders,
+          });
+        }
+
+        const wcRes = await fetch(`${storeUrl}/wp-json/wc/v3/products/${id}?force=true`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Basic ${auth}`,
+            'User-Agent': 'ShopWorld-Cloudflare-Worker/1.0',
+          },
+        });
+
+        const wcData = await wcRes.json();
+        return new Response(JSON.stringify({ success: true, deleted: wcData }), {
+          headers: corsHeaders,
+        });
+      } catch (err: any) {
+        return new Response(JSON.stringify({ success: false, error: err.message }), {
+          status: 500,
+          headers: corsHeaders,
+        });
+      }
+    }
+
+    // 3. POST /api/products - Create product in WooCommerce
+    if (url.pathname === '/api/products' && request.method === 'POST') {
+      try {
+        const body: any = await request.json();
+        const wcRes = await fetch(`${storeUrl}/wp-json/wc/v3/products`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Basic ${auth}`,
+            'Content-Type': 'application/json',
+            'User-Agent': 'ShopWorld-Cloudflare-Worker/1.0',
+          },
+          body: JSON.stringify({
+            name: body.name,
+            type: 'simple',
+            regular_price: String(body.regular_price || body.price),
+            sale_price: String(body.price),
+            description: body.description || body.name,
+            short_description: body.short_description || '',
+            images: body.images?.map((url: string) => ({ src: url })) || [],
+          }),
+        });
+
+        const newProd = await wcRes.json();
+        return new Response(JSON.stringify({ success: true, product: newProd }), {
+          headers: corsHeaders,
+        });
+      } catch (err: any) {
+        return new Response(JSON.stringify({ success: false, error: err.message }), {
+          status: 500,
+          headers: corsHeaders,
+        });
+      }
+    }
+
+    // 4. POST /api/orders - Checkout order sync to WooCommerce
     if (url.pathname === '/api/orders' && request.method === 'POST') {
       try {
         const body: any = await request.json();
         const { customer, items, subtotal, shipping, total, orderId } = body;
-
-        const consumerKey = env.WC_CONSUMER_KEY || 'ck_4b23d4cb4911bee05c9dc0f45fb1a288cf1b675e';
-        const consumerSecret = env.WC_CONSUMER_SECRET || 'cs_cb188ae6afd61485614fa84b54aac5c0f93ae210';
-        const storeUrl = env.WC_STORE_URL || 'https://shop.budgetchoicebd.com';
-
-        const auth = btoa(`${consumerKey}:${consumerSecret}`);
 
         const wcPayload = {
           payment_method: 'cod',
@@ -55,6 +177,7 @@ export default {
           headers: {
             'Authorization': `Basic ${auth}`,
             'Content-Type': 'application/json',
+            'User-Agent': 'ShopWorld-Cloudflare-Worker/1.0',
           },
           body: JSON.stringify(wcPayload),
         });
@@ -74,28 +197,17 @@ export default {
               wcOrderId: (wcData as any)?.id,
             },
           }),
-          {
-            headers: {
-              'Content-Type': 'application/json',
-              'Access-Control-Allow-Origin': '*',
-            },
-          }
+          { headers: corsHeaders }
         );
       } catch (err: any) {
         return new Response(
           JSON.stringify({ success: false, error: err.message }),
-          {
-            status: 500,
-            headers: {
-              'Content-Type': 'application/json',
-              'Access-Control-Allow-Origin': '*',
-            },
-          }
+          { status: 500, headers: corsHeaders }
         );
       }
     }
 
-    // 2. Serve the Next.js static storefront frontend from ASSETS
+    // 5. Serve the Next.js static storefront frontend from ASSETS
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }

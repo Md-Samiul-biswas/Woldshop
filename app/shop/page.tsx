@@ -1,17 +1,36 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Filter } from 'lucide-react';
-import { CATEGORIES, PRODUCTS } from '@/lib/mockData';
+import { ChevronRight, Filter, PackageOpen, RefreshCw } from 'lucide-react';
+import { CATEGORIES } from '@/lib/mockData';
+import { Product } from '@/lib/types';
 import ProductCard from '@/components/product/ProductCard';
 
 export default function ShopPage() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('featured');
 
+  useEffect(() => {
+    async function loadProducts() {
+      try {
+        setLoading(true);
+        const res = await fetch('/api/products');
+        const data = await res.json();
+        if (data.products) setProducts(data.products);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadProducts();
+  }, []);
+
   const filteredAndSortedProducts = useMemo(() => {
-    let result = [...PRODUCTS];
+    let result = [...products];
 
     if (selectedCategory !== 'all') {
       result = result.filter((p) =>
@@ -28,7 +47,7 @@ export default function ShopPage() {
     }
 
     return result;
-  }, [selectedCategory, sortBy]);
+  }, [products, selectedCategory, sortBy]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
@@ -48,20 +67,22 @@ export default function ShopPage() {
             Shop All Products
           </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Showing {filteredAndSortedProducts.length} items available for nationwide delivery
+            Browse our entire collection with cash on delivery available across Bangladesh
           </p>
         </div>
 
         {/* Sorting Dropdown */}
-        <div className="flex items-center gap-2">
-          <label htmlFor="sort-select" className="text-xs font-semibold text-gray-600 shrink-0">Sort by:</label>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <label htmlFor="sort-by" className="text-xs text-gray-500 font-semibold whitespace-nowrap">
+            Sort by:
+          </label>
           <select
-            id="sort-select"
+            id="sort-by"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="text-xs bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-700 focus:outline-hidden focus:border-[#02718f]"
+            className="text-xs font-semibold px-3 py-2 bg-white border border-gray-200 rounded-xl focus:outline-hidden focus:border-[#02718f] cursor-pointer"
           >
-            <option value="featured">Featured First</option>
+            <option value="featured">Featured / Default</option>
             <option value="price-low">Price: Low to High</option>
             <option value="price-high">Price: High to Low</option>
             <option value="rating">Highest Rated</option>
@@ -70,25 +91,25 @@ export default function ShopPage() {
       </div>
 
       {/* Category Pills Filter */}
-      <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-4 mb-6">
+      <div className="flex items-center gap-2 overflow-x-auto pb-4 scrollbar-none mb-6">
         <button
           onClick={() => setSelectedCategory('all')}
-          className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
             selectedCategory === 'all'
               ? 'bg-[#02718f] text-white shadow-xs'
-              : 'bg-white border border-gray-200 text-gray-600 hover:border-gray-300'
+              : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
           }`}
         >
-          All Items ({PRODUCTS.length})
+          All Categories
         </button>
         {CATEGORIES.map((cat) => (
           <button
             key={cat.id}
             onClick={() => setSelectedCategory(cat.slug)}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
               selectedCategory === cat.slug
                 ? 'bg-[#02718f] text-white shadow-xs'
-                : 'bg-white border border-gray-200 text-gray-600 hover:border-gray-300'
+                : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
             }`}
           >
             {cat.name}
@@ -96,22 +117,24 @@ export default function ShopPage() {
         ))}
       </div>
 
-      {/* Product Grid */}
-      {filteredAndSortedProducts.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-2xl border border-gray-100 p-6">
-          <Filter className="w-10 h-10 text-gray-300 mx-auto mb-2" />
-          <p className="text-sm font-semibold text-gray-700">No products match your filter</p>
-          <button
-            onClick={() => setSelectedCategory('all')}
-            className="mt-3 text-xs text-[#02718f] font-bold hover:underline"
-          >
-            Clear Filters
-          </button>
+      {/* Product Grid / Empty State */}
+      {loading ? (
+        <div className="py-20 text-center text-gray-400 text-xs flex flex-col items-center gap-2">
+          <RefreshCw className="w-6 h-6 animate-spin text-[#02718f]" />
+          <span>লাইভ প্রোডাক্ট লোড হচ্ছে...</span>
+        </div>
+      ) : filteredAndSortedProducts.length === 0 ? (
+        <div className="bg-white rounded-3xl border border-gray-100 p-12 text-center space-y-3">
+          <PackageOpen className="w-12 h-12 text-gray-300 mx-auto" />
+          <h3 className="text-base font-bold text-gray-800">কোনো পণ্য পাওয়া যায়নি</h3>
+          <p className="text-xs text-gray-400 max-w-sm mx-auto">
+            আপনার ওয়ার্ডপ্রেস বা ড্রপশিপিং ব্যাকএন্ডে পণ্য আপলোড করলেই তা সরাসরি এখানে দেখাবে।
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-          {filteredAndSortedProducts.map((p) => (
-            <ProductCard key={p.id} product={p} />
+          {filteredAndSortedProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       )}
