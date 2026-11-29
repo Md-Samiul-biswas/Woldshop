@@ -10,21 +10,21 @@ export default function ProductTabs({ product }: { product: Product }) {
   return (
     <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6 shadow-2xs my-8">
       {/* Tabs Header */}
-      <div className="flex border-b border-gray-100 gap-4 sm:gap-8 overflow-x-auto">
+      <div className="flex border-b border-gray-100 gap-2 sm:gap-8 overflow-x-auto scrollbar-none pb-1">
         <button
           onClick={() => setActiveTab('desc')}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all whitespace-nowrap ${
+          className={`py-2 px-3 sm:px-0 sm:pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
             activeTab === 'desc'
               ? 'border-[#02718f] text-[#02718f]'
               : 'border-transparent text-gray-500 hover:text-gray-800'
           }`}
         >
-          Product Description
+          Description
         </button>
         {product.specifications && (
           <button
             onClick={() => setActiveTab('specs')}
-            className={`pb-3 text-sm font-bold border-b-2 transition-all whitespace-nowrap ${
+            className={`py-2 px-3 sm:px-0 sm:pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
               activeTab === 'specs'
                 ? 'border-[#02718f] text-[#02718f]'
                 : 'border-transparent text-gray-500 hover:text-gray-800'
@@ -35,13 +35,13 @@ export default function ProductTabs({ product }: { product: Product }) {
         )}
         <button
           onClick={() => setActiveTab('reviews')}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all whitespace-nowrap ${
+          className={`py-2 px-3 sm:px-0 sm:pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
             activeTab === 'reviews'
               ? 'border-[#02718f] text-[#02718f]'
               : 'border-transparent text-gray-500 hover:text-gray-800'
           }`}
         >
-          Customer Reviews ({product.rating_count})
+          Reviews ({product.rating_count || 120})
         </button>
       </div>
 

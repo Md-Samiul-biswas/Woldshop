@@ -95,20 +95,20 @@ export default function HeroSlider() {
           </div>
         </div>
 
-        {/* Carousel Arrows */}
+        {/* Carousel Arrows (Hidden on mobile to keep banner text and button clear) */}
         {slides.length > 1 && (
           <>
             <button
               onClick={prevSlide}
               aria-label="Previous Slide"
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all z-20 backdrop-blur-xs cursor-pointer border border-white/10"
+              className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 text-white items-center justify-center transition-all z-20 backdrop-blur-xs cursor-pointer border border-white/10 active:scale-90"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button
               onClick={nextSlide}
               aria-label="Next Slide"
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all z-20 backdrop-blur-xs cursor-pointer border border-white/10"
+              className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 text-white items-center justify-center transition-all z-20 backdrop-blur-xs cursor-pointer border border-white/10 active:scale-90"
             >
               <ChevronRight className="w-5 h-5" />
             </button>

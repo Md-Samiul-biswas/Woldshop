@@ -75,10 +75,10 @@ export default function HomePage() {
         </div>
 
         {/* Filter Buttons */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-3 scrollbar-none">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-3 scrollbar-none">
           <button
             onClick={() => setActiveCategory('all')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all shrink-0 cursor-pointer active:scale-95 ${
               activeCategory === 'all'
                 ? 'bg-[#02718f] text-white shadow-xs'
                 : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
@@ -95,7 +95,7 @@ export default function HomePage() {
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.slug)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all shrink-0 cursor-pointer active:scale-95 ${
                   activeCategory === cat.slug
                     ? 'bg-[#02718f] text-white shadow-xs'
                     : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
@@ -112,27 +112,27 @@ export default function HomePage() {
       {loading ? (
         <div className="py-24 text-center text-gray-400 text-xs flex flex-col items-center justify-center gap-3">
           <RefreshCw className="w-8 h-8 animate-spin text-[#02718f]" />
-          <span>ওয়ার্ডপ্রেস ও CJdropshipping থেকে লাইভ প্রোডাক্ট সিঙ্ক হচ্ছে...</span>
+          <span>Syncing live AliExpress deals from store catalog...</span>
         </div>
       ) : filteredProducts.length === 0 ? (
         <div className="my-8 p-10 bg-white rounded-3xl border border-gray-100 shadow-xs text-center space-y-3">
           <PackageOpen className="w-12 h-12 text-[#02718f]/40 mx-auto" />
-          <h3 className="text-lg font-black text-gray-800">এই ক্যাটাগরিতে পণ্য পাওয়া যায়নি</h3>
+          <h3 className="text-lg font-black text-gray-800">No products found in this category</h3>
           <p className="text-xs text-gray-500 max-w-md mx-auto">
-            আপনার ওয়ার্ডপ্রেস বা CJdropshipping-এ নতুন পণ্য যোগ করলেই তা সরাসরি এখানে দেখাবে।
+            New products and deals added to your store will sync and appear here automatically.
           </p>
           <div className="pt-2 flex justify-center gap-3">
             <button
               onClick={() => setActiveCategory('all')}
-              className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+              className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl transition-colors cursor-pointer active:scale-95"
             >
-              সমস্ত পণ্য দেখুন
+              View All Products
             </button>
             <Link
-              href="/admin/products"
-              className="px-5 py-2.5 bg-[#02718f] hover:bg-[#0383a6] text-white text-xs font-bold rounded-xl transition-colors"
+              href="/shop"
+              className="px-5 py-2.5 bg-[#02718f] hover:bg-[#0383a6] text-white text-xs font-bold rounded-xl transition-colors active:scale-95"
             >
-              অ্যাডমিন প্যানেল &rarr;
+              Explore Shop &rarr;
             </Link>
           </div>
         </div>
@@ -159,7 +159,7 @@ export default function HomePage() {
         </div>
         <Link
           href="/shop"
-          className="shrink-0 bg-[#F26E1D] hover:bg-[#d6590f] text-white px-6 py-3.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-orange-600/30 transition-all active:scale-95"
+          className="w-full sm:w-auto justify-center shrink-0 bg-[#F26E1D] hover:bg-[#d6590f] text-white px-6 py-3.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-orange-600/30 transition-all active:scale-95"
         >
           Explore All Products <ArrowRight className="w-4 h-4" />
         </Link>

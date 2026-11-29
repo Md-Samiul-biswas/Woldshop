@@ -67,7 +67,7 @@ export default function ShopPage() {
             Shop All Products
           </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Browse our entire collection with cash on delivery available across Bangladesh
+            Browse our complete AliExpress curated collection with factory deals and global tracked shipping
           </p>
         </div>
 
@@ -91,10 +91,10 @@ export default function ShopPage() {
       </div>
 
       {/* Category Pills Filter */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-4 scrollbar-none mb-6">
+      <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-3 scrollbar-none mb-6">
         <button
           onClick={() => setSelectedCategory('all')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+          className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all shrink-0 cursor-pointer ${
             selectedCategory === 'all'
               ? 'bg-[#02718f] text-white shadow-xs'
               : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
@@ -106,7 +106,7 @@ export default function ShopPage() {
           <button
             key={cat.id}
             onClick={() => setSelectedCategory(cat.slug)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all shrink-0 cursor-pointer ${
               selectedCategory === cat.slug
                 ? 'bg-[#02718f] text-white shadow-xs'
                 : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'

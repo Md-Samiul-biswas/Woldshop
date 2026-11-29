@@ -37,9 +37,9 @@ export default function ProductCard({ product }: { product: Product }) {
       {/* 2. Content */}
       <div className="p-3 sm:p-4 flex flex-col flex-1">
         {/* Category & Brand */}
-        <div className="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+        <div className="flex items-center justify-between text-[10px] sm:text-[11px] text-gray-400 mb-1">
           <span className="truncate">{product.categories[0]?.name || 'Top Pick'}</span>
-          <span className="font-semibold text-emerald-600 text-[10px]">Verified Seller</span>
+          <span className="font-semibold text-emerald-600 text-[10px] shrink-0">Verified</span>
         </div>
 
         {/* Title */}
@@ -70,14 +70,14 @@ export default function ProductCard({ product }: { product: Product }) {
           </span>
         </div>
 
-        {/* Price & View Deal CTA */}
-        <div className="mt-auto pt-2 border-t border-gray-100 flex items-center justify-between gap-1">
-          <div className="flex flex-col">
+        {/* Price & Full-Width Thumb-Friendly View Deal CTA */}
+        <div className="mt-auto pt-2 border-t border-gray-100 flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-1">
             <span className="text-sm sm:text-base font-black text-[#F26E1D] leading-tight">
               {formatPrice(product.price)}
             </span>
             {product.regular_price > product.price && (
-              <span className="text-[11px] text-gray-400 line-through">
+              <span className="text-[10px] sm:text-[11px] text-gray-400 line-through">
                 {formatPrice(product.regular_price)}
               </span>
             )}
@@ -85,11 +85,11 @@ export default function ProductCard({ product }: { product: Product }) {
 
           <Link
             href={`/product/${product.slug}`}
-            className="px-3 py-1.5 bg-gradient-to-r from-[#F26E1D] to-[#ff4747] hover:from-[#d8580b] hover:to-[#e03535] active:scale-95 text-white rounded-xl text-xs font-bold flex items-center gap-1 transition-all shadow-xs"
+            className="w-full py-2 px-3 bg-gradient-to-r from-[#F26E1D] to-[#ff4747] hover:from-[#d8580b] hover:to-[#e03535] active:scale-95 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-xs"
             aria-label="View AliExpress Deal"
           >
             <span>View Deal</span>
-            <ExternalLink className="w-3 h-3" />
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
           </Link>
         </div>
       </div>

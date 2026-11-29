@@ -46,7 +46,7 @@ export default function ImageGallery({
             <button
               key={img.id || idx}
               onClick={() => setSelectedIndex(idx)}
-              className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 bg-white shrink-0 transition-all ${
+              className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 bg-white shrink-0 transition-all cursor-pointer active:scale-95 ${
                 selectedIndex === idx
                   ? 'border-[#02718f] shadow-xs'
                   : 'border-gray-200 hover:border-gray-400 opacity-70 hover:opacity-100'

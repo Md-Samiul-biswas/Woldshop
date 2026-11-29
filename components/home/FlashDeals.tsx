@@ -49,14 +49,14 @@ export default function FlashDeals({ liveProducts = [] }: Props) {
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => scroll('left')}
-              className="p-1.5 rounded-full bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 shadow-2xs transition-colors"
+              className="p-1.5 rounded-full bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 shadow-2xs transition-colors cursor-pointer active:scale-90"
               aria-label="Scroll left"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => scroll('right')}
-              className="p-1.5 rounded-full bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 shadow-2xs transition-colors"
+              className="p-1.5 rounded-full bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 shadow-2xs transition-colors cursor-pointer active:scale-90"
               aria-label="Scroll right"
             >
               <ChevronRight className="w-4 h-4" />

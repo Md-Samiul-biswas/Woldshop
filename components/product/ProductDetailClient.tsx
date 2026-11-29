@@ -56,7 +56,7 @@ export default function ProductDetailClient({ slug }: Props) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-24 text-center text-gray-400 text-xs flex flex-col items-center justify-center gap-3">
         <RefreshCw className="w-8 h-8 animate-spin text-[#02718f]" />
-        <span>প্রোডাক্ট লোড হচ্ছে...</span>
+        <span>Loading product details...</span>
       </div>
     );
   }
@@ -65,15 +65,15 @@ export default function ProductDetailClient({ slug }: Props) {
     return (
       <div className="max-w-2xl mx-auto my-16 p-8 bg-white rounded-3xl border border-gray-100 text-center shadow-xs space-y-4">
         <PackageOpen className="w-14 h-14 text-[#02718f]/40 mx-auto" />
-        <h2 className="text-xl font-bold text-gray-800">পণ্যটি পাওয়া যায়নি</h2>
+        <h2 className="text-xl font-bold text-gray-800">Product Not Found</h2>
         <p className="text-xs text-gray-400">
-          আপনি যে পণ্যটি খুঁজছেন তা বর্তমানে স্টক আউট অথবা ডিলিট করা হয়েছে।
+          The product you are looking for might have been updated or is currently unavailable.
         </p>
         <Link
           href="/shop"
-          className="inline-block px-6 py-2.5 bg-[#02718f] hover:bg-[#0383a6] text-white rounded-xl text-xs font-bold transition-all shadow-xs"
+          className="inline-block px-6 py-2.5 bg-[#02718f] hover:bg-[#0383a6] text-white rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95"
         >
-          সমস্ত পণ্য দেখুন
+          Explore All Deals &rarr;
         </Link>
       </div>
     );

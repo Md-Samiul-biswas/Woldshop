@@ -88,16 +88,16 @@ export default function ProductInfo({ product }: { product: Product }) {
       )}
 
       {/* 4. PRIMARY ALIEXPRESS AFFILIATE CTA BUTTON */}
-      <div className="space-y-3 pt-2">
+      <div className="space-y-2.5 pt-2">
         <a
           href={affiliateUrl}
           target="_blank"
           rel="nofollow noopener noreferrer"
-          className="w-full py-4 px-6 bg-gradient-to-r from-[#F26E1D] to-[#ff4747] hover:from-[#d8580b] hover:to-[#e03535] text-white rounded-2xl font-black text-base flex items-center justify-center gap-2.5 shadow-xl shadow-orange-500/25 transition-all transform active:scale-98 cursor-pointer group"
+          className="w-full py-3.5 sm:py-4 px-3 sm:px-6 bg-gradient-to-r from-[#F26E1D] to-[#ff4747] hover:from-[#d8580b] hover:to-[#e03535] text-white rounded-2xl font-black text-xs sm:text-base flex items-center justify-center gap-2 shadow-xl shadow-orange-500/25 transition-all transform active:scale-95 cursor-pointer group text-center"
         >
-          <ShoppingCart className="w-5 h-5 group-hover:scale-110 transition-transform" />
-          <span>BUY ON ALIEXPRESS (CHECK TODAY&apos;S DEAL)</span>
-          <ExternalLink className="w-4 h-4 ml-1 opacity-90" />
+          <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 group-hover:scale-110 transition-transform shrink-0" />
+          <span className="truncate sm:overflow-visible">BUY ON ALIEXPRESS • VIEW DEAL</span>
+          <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 opacity-90 shrink-0" />
         </a>
 
         <p className="text-center text-[11px] text-gray-500 font-medium">
@@ -126,11 +126,11 @@ export default function ProductInfo({ product }: { product: Product }) {
         <strong>Affiliate Disclosure:</strong> As an AliExpress affiliate partner, we may earn a small referral commission from qualifying purchases made through links on this site, at absolutely no additional cost to you. Prices and availability are subject to change on AliExpress.
       </div>
 
-      {/* 7. Mobile Sticky Floating Action Bar (Fixed at bottom on phones) */}
-      <div className="sm:hidden fixed bottom-12 left-0 right-0 z-30 bg-white/95 backdrop-blur-md p-2.5 px-3 border-t border-gray-200/90 shadow-2xl flex items-center justify-between gap-3">
+      {/* 7. Mobile Sticky Floating Action Bar (Fixed above bottom nav on phones) */}
+      <div className="sm:hidden fixed bottom-[52px] left-0 right-0 z-30 bg-white/95 backdrop-blur-md p-2 px-3 border-t border-gray-200/90 shadow-2xl flex items-center justify-between gap-2.5">
         <div className="flex flex-col min-w-16">
-          <span className="text-[10px] uppercase font-bold text-gray-400 leading-none">AliExpress</span>
-          <span className="text-base font-black text-[#F26E1D] leading-tight">
+          <span className="text-[9px] uppercase font-bold text-gray-400 leading-none">AliExpress</span>
+          <span className="text-sm font-black text-[#F26E1D] leading-tight">
             {formatPrice(product.price)}
           </span>
         </div>
@@ -139,11 +139,11 @@ export default function ProductInfo({ product }: { product: Product }) {
           href={affiliateUrl}
           target="_blank"
           rel="nofollow noopener noreferrer"
-          className="flex-1 py-2.5 px-4 bg-gradient-to-r from-[#F26E1D] to-[#ff4747] text-white rounded-xl font-black text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 text-center"
+          className="flex-1 py-2.5 px-3 bg-gradient-to-r from-[#F26E1D] to-[#ff4747] text-white rounded-xl font-black text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 text-center cursor-pointer"
         >
-          <ShoppingCart className="w-4 h-4" />
-          <span>BUY ON ALIEXPRESS</span>
-          <ExternalLink className="w-3 h-3" />
+          <ShoppingCart className="w-4 h-4 shrink-0" />
+          <span className="truncate">BUY ON ALIEXPRESS</span>
+          <ExternalLink className="w-3 h-3 shrink-0" />
         </a>
       </div>
     </div>
