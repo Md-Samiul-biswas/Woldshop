@@ -24,7 +24,7 @@ export default function StoreLayoutWrapper({
   return (
     <>
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 pb-16 md:pb-0">
         {children}
       </main>
       <Footer />

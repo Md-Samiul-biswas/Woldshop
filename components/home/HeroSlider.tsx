@@ -47,40 +47,40 @@ export default function HeroSlider() {
 
   return (
     <div className="relative w-full rounded-2xl overflow-hidden shadow-lg bg-gray-900 my-4 sm:my-6">
-      <div className={`relative min-h-[360px] sm:min-h-[420px] md:min-h-[460px] bg-gradient-to-r ${slide.bgGradient || 'from-[#02718f] via-[#045065] to-[#081621]'} flex items-center transition-all duration-700`}>
-        <div className="max-w-7xl mx-auto px-6 sm:px-12 py-10 w-full grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+      <div className={`relative min-h-[300px] sm:min-h-[420px] md:min-h-[460px] bg-gradient-to-r ${slide.bgGradient || 'from-[#02718f] via-[#045065] to-[#081621]'} flex items-center transition-all duration-700`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-12 py-6 sm:py-10 w-full grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-center">
           
           {/* Text Content */}
-          <div className="space-y-4 text-white z-10">
+          <div className="space-y-3 sm:space-y-4 text-white z-10 text-center md:text-left">
             {slide.badge && (
-              <span className="inline-block bg-[#F26E1D] text-white text-[11px] font-extrabold tracking-widest px-3 py-1 rounded-full uppercase shadow-xs">
+              <span className="inline-block bg-[#F26E1D] text-white text-[10px] sm:text-[11px] font-extrabold tracking-widest px-3 py-1 rounded-full uppercase shadow-xs">
                 {slide.badge}
               </span>
             )}
             
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight whitespace-pre-line drop-shadow-xs">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight whitespace-pre-line drop-shadow-xs">
               {slide.title}
             </h1>
             
             {slide.subtitle && (
-              <p className="text-sm sm:text-base text-gray-200 max-w-md font-medium leading-relaxed">
+              <p className="text-xs sm:text-base text-gray-200 max-w-md font-medium leading-relaxed mx-auto md:mx-0">
                 {slide.subtitle}
               </p>
             )}
 
-            <div className="pt-2">
+            <div className="pt-1 sm:pt-2">
               <Link
                 href={slide.link || '/shop'}
-                className="inline-flex items-center gap-2 bg-[#F26E1D] hover:bg-[#d6590f] text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-lg shadow-orange-600/30 transition-all active:scale-95 group"
+                className="inline-flex items-center gap-2 bg-[#F26E1D] hover:bg-[#d6590f] text-white font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl shadow-lg shadow-orange-600/30 transition-all active:scale-95 group"
               >
-                ORDER NOW
+                CHECK TOP DEALS
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
             </div>
           </div>
 
           {/* Banner Graphic Image */}
-          <div className="relative w-full h-[260px] sm:h-[320px] md:h-[380px] flex items-center justify-center">
+          <div className="relative w-full h-[180px] sm:h-[320px] md:h-[380px] flex items-center justify-center">
             {slide.image && (
               <div className="relative w-full h-full max-w-[420px] rounded-2xl overflow-hidden shadow-2xl border border-white/10 group">
                 <Image

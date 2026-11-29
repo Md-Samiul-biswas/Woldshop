@@ -106,7 +106,7 @@ export default function ProductDetailClient({ slug }: Props) {
       </nav>
 
       {/* Main Product Layout */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 bg-white p-4 sm:p-8 rounded-3xl border border-gray-100 shadow-xs">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-12 bg-white p-3.5 sm:p-8 rounded-2xl sm:rounded-3xl border border-gray-100 shadow-xs">
         {/* Left: Image Gallery */}
         <ImageGallery
           images={product.images || []}

@@ -125,6 +125,27 @@ export default function ProductInfo({ product }: { product: Product }) {
       <div className="p-3 bg-amber-50/50 rounded-xl border border-amber-200/60 text-[10px] text-amber-900 leading-relaxed">
         <strong>Affiliate Disclosure:</strong> As an AliExpress affiliate partner, we may earn a small referral commission from qualifying purchases made through links on this site, at absolutely no additional cost to you. Prices and availability are subject to change on AliExpress.
       </div>
+
+      {/* 7. Mobile Sticky Floating Action Bar (Fixed at bottom on phones) */}
+      <div className="sm:hidden fixed bottom-12 left-0 right-0 z-30 bg-white/95 backdrop-blur-md p-2.5 px-3 border-t border-gray-200/90 shadow-2xl flex items-center justify-between gap-3">
+        <div className="flex flex-col min-w-16">
+          <span className="text-[10px] uppercase font-bold text-gray-400 leading-none">AliExpress</span>
+          <span className="text-base font-black text-[#F26E1D] leading-tight">
+            {formatPrice(product.price)}
+          </span>
+        </div>
+
+        <a
+          href={affiliateUrl}
+          target="_blank"
+          rel="nofollow noopener noreferrer"
+          className="flex-1 py-2.5 px-4 bg-gradient-to-r from-[#F26E1D] to-[#ff4747] text-white rounded-xl font-black text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 text-center"
+        >
+          <ShoppingCart className="w-4 h-4" />
+          <span>BUY ON ALIEXPRESS</span>
+          <ExternalLink className="w-3 h-3" />
+        </a>
+      </div>
     </div>
   );
 }
