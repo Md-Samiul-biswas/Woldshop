@@ -1,11 +1,24 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ShoppingBag, Mail, Phone, MapPin, ShieldCheck, Truck, RefreshCw, Headphones } from 'lucide-react';
-import { CATEGORIES } from '@/lib/mockData';
+import { getStoreSettings, StoreSettings, DEFAULT_SETTINGS } from '@/lib/settings';
 
 export default function Footer() {
+  const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
+
+  const loadSettings = () => {
+    setSettings(getStoreSettings());
+  };
+
+  useEffect(() => {
+    loadSettings();
+    const handleUpdate = () => loadSettings();
+    window.addEventListener('shopworld_settings_updated', handleUpdate);
+    return () => window.removeEventListener('shopworld_settings_updated', handleUpdate);
+  }, []);
+
   return (
     <footer className="bg-[#081621] text-gray-300 pt-12 pb-24 md:pb-12 border-t border-gray-800">
       {/* 1. Value Proposition Features */}
@@ -58,67 +71,65 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Col 1: About */}
           <div className="lg:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="bg-[#02718f] text-white p-2 rounded-xl">
+            <Link href="/" className="flex items-center gap-2">
+              <div className="bg-[#02718f] text-white p-2 rounded-xl shadow-xs">
                 <ShoppingBag className="w-6 h-6" />
               </div>
               <span className="text-2xl font-black tracking-tight text-white">
-                SHOP<span className="text-[#F26E1D]">WORLD</span>
+                {settings.siteName}
               </span>
             </Link>
-            <p className="text-xs text-gray-400 leading-relaxed pr-6">
-              ShopWorld is a trusted online marketplace and modern lifestyle e-commerce platform. We deliver smart electronics, kitchen appliances, and gadgets with lightning-fast delivery and secure checkout.
+
+            <p className="text-xs text-gray-400 leading-relaxed max-w-sm">
+              {settings.footerAbout}
             </p>
-            <div className="space-y-2 text-xs text-gray-300">
-              <div className="flex items-center gap-2">
+
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center gap-2 text-gray-300">
                 <Phone className="w-4 h-4 text-[#F26E1D]" />
-                <span>+880 1800-000000 (10 AM - 10 PM)</span>
+                <span>{settings.hotline} (10 AM - 10 PM)</span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 text-gray-300">
                 <Mail className="w-4 h-4 text-[#02718f]" />
-                <span>support@shopworld.com</span>
+                <span>{settings.email}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-gray-400" />
-                <span>Dhaka, Bangladesh</span>
+              <div className="flex items-center gap-2 text-gray-300">
+                <MapPin className="w-4 h-4 text-emerald-500" />
+                <span>{settings.address}</span>
               </div>
             </div>
           </div>
 
           {/* Col 2: Categories */}
           <div>
-            <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-4 border-b border-gray-800 pb-2">
+            <h5 className="text-white text-xs font-bold uppercase tracking-wider mb-4">
               Top Categories
-            </h4>
-            <ul className="space-y-2 text-xs text-gray-400">
-              {CATEGORIES.slice(0, 6).map((cat) => (
-                <li key={cat.id}>
-                  <Link
-                    href={`/product-category/${cat.slug}`}
-                    className="hover:text-white transition-colors flex items-center justify-between"
-                  >
-                    <span>{cat.name}</span>
-                    <span className="text-gray-600">({cat.count})</span>
+            </h5>
+            <ul className="space-y-2.5 text-xs text-gray-400">
+              {settings.headerLinks.map((link) => (
+                <li key={link.id}>
+                  <Link href={link.url} className="hover:text-white transition-colors">
+                    {link.title}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Col 3: Customer Care */}
+          {/* Col 3: Customer Service */}
           <div>
-            <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-4 border-b border-gray-800 pb-2">
+            <h5 className="text-white text-xs font-bold uppercase tracking-wider mb-4">
               Customer Service
-            </h4>
-            <ul className="space-y-2 text-xs text-gray-400">
+            </h5>
+            <ul className="space-y-2.5 text-xs text-gray-400">
               <li>
                 <Link href="/shipping" className="hover:text-white transition-colors">
-                  Shipping & Delivery
+                  Shipping &amp; Delivery
                 </Link>
               </li>
               <li>
                 <Link href="/return-replacement" className="hover:text-white transition-colors">
-                  Return & Replacement
+                  Return &amp; Replacement
                 </Link>
               </li>
               <li>
@@ -128,7 +139,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/support" className="hover:text-white transition-colors">
-                  Help Center & Support
+                  Help Center &amp; Support
                 </Link>
               </li>
               <li>
@@ -139,12 +150,12 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 4: Legal & Policies */}
+          {/* Col 4: Information */}
           <div>
-            <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-4 border-b border-gray-800 pb-2">
+            <h5 className="text-white text-xs font-bold uppercase tracking-wider mb-4">
               Information
-            </h4>
-            <ul className="space-y-2 text-xs text-gray-400">
+            </h5>
+            <ul className="space-y-2.5 text-xs text-gray-400">
               <li>
                 <Link href="/about-us" className="hover:text-white transition-colors">
                   About Us
@@ -157,7 +168,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/terms-conditions" className="hover:text-white transition-colors">
-                  Terms & Conditions
+                  Terms &amp; Conditions
                 </Link>
               </li>
               <li>
@@ -175,15 +186,15 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* 3. Bottom Bar */}
-      <div className="max-w-7xl mx-auto px-4 pt-6 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
-        <p>© {new Date().getFullYear()} ShopWorld. All rights reserved.</p>
-        <div className="flex items-center gap-3">
-          <span className="text-gray-400 text-xs">Payment Partners:</span>
-          <span className="bg-gray-800 text-gray-300 px-2 py-0.5 rounded text-[10px] font-bold">bKash</span>
-          <span className="bg-gray-800 text-gray-300 px-2 py-0.5 rounded text-[10px] font-bold">Nagad</span>
-          <span className="bg-gray-800 text-gray-300 px-2 py-0.5 rounded text-[10px] font-bold">Rocket</span>
-          <span className="bg-gray-800 text-gray-300 px-2 py-0.5 rounded text-[10px] font-bold">Cash on Delivery</span>
+      {/* 3. Bottom Copyright Bar */}
+      <div className="max-w-7xl mx-auto px-4 pt-6 border-t border-gray-800 text-[11px] text-gray-400 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p>© {new Date().getFullYear()} {settings.siteName}. All rights reserved.</p>
+        <div className="flex items-center gap-2">
+          <span>Payment Partners:</span>
+          <span className="px-2 py-0.5 bg-gray-800 rounded-md text-white font-medium">bKash</span>
+          <span className="px-2 py-0.5 bg-gray-800 rounded-md text-white font-medium">Nagad</span>
+          <span className="px-2 py-0.5 bg-gray-800 rounded-md text-white font-medium">Rocket</span>
+          <span className="px-2 py-0.5 bg-gray-800 rounded-md text-white font-medium">Cash on Delivery</span>
         </div>
       </div>
     </footer>
