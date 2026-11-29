@@ -96,18 +96,26 @@ d:\wo-nextjs/
 
 ---
 
-## 🛒 6. AliExpress Affiliate Feature Implementation
+## 🛒 6. AliExpress Affiliate Feature Implementation & SEO Architecture
 
-1. **Outbound Affiliate Links:**
+1. **Outbound Affiliate Links & Google Link Guidelines:**
    * Every product page checks for `product.external_url` or `product.affiliate_url`.
    * If not set manually, it automatically generates a live AliExpress search target:
      `https://www.aliexpress.com/wholesale?SearchText=${encodeURIComponent(product.name)}`.
-   * Buttons use `target="_blank" rel="nofollow noopener noreferrer"` to comply with Google SEO quality guidelines.
-2. **Google SEO Compliance:**
-   * Includes required FTC & Google Affiliate Disclosures on product pages.
-   * Injects `schema.org/Product` JSON-LD Structured Data with `priceCurrency: 'USD'`.
+   * Buttons use `target="_blank" rel="nofollow sponsored noopener noreferrer"` strictly complying with Google Search Central guidelines for affiliate and commercial links.
+2. **Search Engine Optimization (SEO) Master Setup:**
+   * **XML Sitemap (`sitemap.xml`):** Generated in `public/sitemap.xml` and served by Cloudflare Edge Worker at `/sitemap.xml` with priority and change frequencies for all static pages, category archives, and product URLs.
+   * **Robots Directives (`robots.txt`):** Served at `/robots.txt` allowing search crawlers while disallowing administrative and private checkout routes (`/admin`, `/cart`, `/checkout`, `/my-account`). References the canonical sitemap.
+   * **Canonical URLs:** Configured in `metadataBase: new URL('https://woldshop.samiulbiswas016.workers.dev')` and rendered on all page headers via `<link rel="canonical">`.
+   * **Structured Data (Schema.org JSON-LD):**
+     * `schema.org/Organization`: Global organization identity, logo, and store description.
+     * `schema.org/WebSite`: SearchAction schema enabling Google Sitelinks Search Box.
+     * `schema.org/Product`: Rich snippets on product pages with USD pricing, stock availability, brand, ratings, and reviews.
+     * `schema.org/BreadcrumbList`: Multi-level navigational breadcrumb hierarchy.
+   * **Social Metadata:** Dynamic OpenGraph (`og:title`, `og:description`, `og:image`, `og:url`, `og:type`) and Twitter Cards (`summary_large_image`).
+   * **FTC & Google SEO Affiliate Disclosure:** Displayed on all product pages and in the global footer.
 3. **Buyer Confidence Badges:**
-   * Highlights AliExpress Official Buyer Protection, 150+ country tracked shipping, and factory pricing.
+   * Highlights AliExpress Official Buyer Protection, 150+ country tracked shipping, and direct factory pricing.
 
 ---
 
