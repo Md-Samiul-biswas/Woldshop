@@ -1,205 +1,129 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Star, ShoppingBag, Zap, Truck, ShieldCheck, PhoneCall, Check } from 'lucide-react';
+import React from 'react';
+import { Star, ExternalLink, ShieldCheck, Truck, Check, Sparkles, Tag, ShoppingCart } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { formatPrice, calculateDiscount } from '@/lib/utils';
-import { useCart } from '@/lib/cartContext';
 
 export default function ProductInfo({ product }: { product: Product }) {
-  const router = useRouter();
-  const { addToCart } = useCart();
-
-  const [quantity, setQuantity] = useState(1);
-  const [selectedColor, setSelectedColor] = useState<string>(
-    product.attributes?.find((a) => a.name.toLowerCase() === 'color')?.options[0] || ''
-  );
-  const [selectedSize, setSelectedSize] = useState<string>(
-    product.attributes?.find((a) => a.name.toLowerCase() === 'size' || a.name.toLowerCase() === 'strap')?.options[0] || ''
-  );
-
   const discount = calculateDiscount(product.regular_price, product.price);
 
-  const handleAddToCart = () => {
-    addToCart(product, quantity, selectedColor, selectedSize);
-  };
-
-  const handleBuyNow = () => {
-    addToCart(product, quantity, selectedColor, selectedSize);
-    router.push('/checkout');
-  };
+  // Generate AliExpress search / direct affiliate link
+  const affiliateUrl =
+    (product as any).external_url ||
+    (product as any).affiliate_url ||
+    `https://www.aliexpress.com/wholesale?SearchText=${encodeURIComponent(product.name)}`;
 
   return (
-    <div className="flex flex-col space-y-4">
-      {/* Title & Brand */}
+    <div className="flex flex-col space-y-5">
+      {/* 1. Category Tag & Stock Status */}
       <div>
-        <div className="flex items-center gap-2 mb-1.5">
-          {product.brand && (
-            <span className="text-xs font-bold text-[#02718f] uppercase tracking-wider bg-blue-50 px-2.5 py-0.5 rounded-full">
-              {product.brand}
+        <div className="flex items-center gap-2 mb-2">
+          {product.categories?.[0] && (
+            <span className="text-xs font-bold text-[#02718f] uppercase tracking-wider bg-cyan-50 border border-cyan-100 px-3 py-0.5 rounded-full">
+              {product.categories[0].name}
             </span>
           )}
-          <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
-            <Check className="w-3.5 h-3.5" /> In Stock
+          <span className="text-xs text-emerald-600 font-bold flex items-center gap-1 bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-full">
+            <Check className="w-3.5 h-3.5" /> In Stock on AliExpress
           </span>
         </div>
 
-        <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-gray-900 leading-tight">
+        {/* Title */}
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-gray-950 leading-tight">
           {product.name}
         </h1>
 
-        {/* Rating & SKU */}
-        <div className="flex items-center gap-3 mt-2 text-xs text-gray-500">
+        {/* Rating & Social Proof */}
+        <div className="flex items-center gap-3 mt-2.5 text-xs text-gray-500">
           <div className="flex items-center text-amber-400">
             {[...Array(5)].map((_, i) => (
               <Star
                 key={i}
                 className={`w-4 h-4 ${
-                  i < Math.floor(product.rating)
+                  i < Math.floor(product.rating || 5)
                     ? 'fill-amber-400 text-amber-400'
                     : 'text-gray-300'
                 }`}
               />
             ))}
-            <span className="ml-1 text-gray-700 font-bold">{product.rating}</span>
-            <span className="ml-1 text-gray-400">({product.rating_count} reviews)</span>
+            <span className="ml-1.5 text-gray-900 font-bold">{product.rating || 4.9}</span>
+            <span className="ml-1 text-gray-400">({product.rating_count || 120}+ AliExpress ratings)</span>
           </div>
           <span>•</span>
-          {product.sku && <span>SKU: {product.sku}</span>}
+          <span className="text-emerald-700 font-semibold">Verified Global Supplier</span>
         </div>
       </div>
 
-      {/* Price Box */}
-      <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 flex items-center justify-between">
-        <div className="flex items-baseline gap-2">
-          <span className="text-2xl sm:text-3xl font-black text-[#F26E1D]">
-            {formatPrice(product.price)}
-          </span>
-          {product.regular_price > product.price && (
-            <span className="text-sm sm:text-base text-gray-400 line-through font-semibold">
-              {formatPrice(product.regular_price)}
+      {/* 2. Price Box */}
+      <div className="p-4 sm:p-5 bg-gradient-to-r from-orange-50/60 to-amber-50/40 rounded-2xl border border-orange-200/80 flex items-center justify-between">
+        <div>
+          <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-0.5">
+            AliExpress Best Deal Price:
+          </div>
+          <div className="flex items-baseline gap-2.5">
+            <span className="text-2xl sm:text-3xl font-black text-[#F26E1D]">
+              {formatPrice(product.price)}
             </span>
-          )}
+            {product.regular_price > product.price && (
+              <span className="text-sm sm:text-base text-gray-400 line-through font-semibold">
+                {formatPrice(product.regular_price)}
+              </span>
+            )}
+          </div>
         </div>
+
         {discount > 0 && (
-          <span className="bg-[#fff2ea] text-[#F26E1D] border border-orange-200 text-xs font-extrabold px-3 py-1 rounded-full">
-            Save {discount}%
+          <span className="bg-[#F26E1D] text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-xs flex items-center gap-1 uppercase tracking-wide">
+            <Tag className="w-3.5 h-3.5" /> Save {discount}%
           </span>
         )}
       </div>
 
-      {/* Short Description */}
+      {/* 3. Short Description */}
       {product.short_description && (
         <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
           {product.short_description}
         </p>
       )}
 
-      {/* Attributes / Color Variant Selection */}
-      {product.attributes?.map((attr) => (
-        <div key={attr.name} className="space-y-2 pt-1">
-          <label className="text-xs font-bold text-gray-800 uppercase tracking-wider block">
-            {attr.name}: <span className="text-[#02718f] font-normal">{attr.name.toLowerCase() === 'color' ? selectedColor : selectedSize}</span>
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {attr.options.map((opt) => {
-              const isSelected =
-                attr.name.toLowerCase() === 'color'
-                  ? selectedColor === opt
-                  : selectedSize === opt;
-
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => {
-                    if (attr.name.toLowerCase() === 'color') setSelectedColor(opt);
-                    else setSelectedSize(opt);
-                  }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${
-                    isSelected
-                      ? 'border-[#02718f] bg-[#02718f] text-white shadow-xs'
-                      : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
-                  }`}
-                >
-                  {opt}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-
-      {/* Quantity & CTA Buttons */}
+      {/* 4. PRIMARY ALIEXPRESS AFFILIATE CTA BUTTON */}
       <div className="space-y-3 pt-2">
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-bold text-gray-700 uppercase">Quantity:</span>
-          <div className="flex items-center border border-gray-200 rounded-lg bg-white overflow-hidden shadow-2xs">
-            <button
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              className="px-3 py-2 hover:bg-gray-100 text-gray-600 transition-colors font-bold text-sm"
-              aria-label="Decrease"
-            >
-              -
-            </button>
-            <span className="px-4 py-2 text-xs font-bold text-gray-800 min-w-10 text-center">
-              {quantity}
-            </span>
-            <button
-              onClick={() => setQuantity((q) => q + 1)}
-              className="px-3 py-2 hover:bg-gray-100 text-gray-600 transition-colors font-bold text-sm"
-              aria-label="Increase"
-            >
-              +
-            </button>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <button
-            onClick={handleAddToCart}
-            className="w-full py-3.5 px-4 bg-white border-2 border-[#02718f] hover:bg-[#02718f]/5 text-[#02718f] rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-98 shadow-xs"
-          >
-            <ShoppingBag className="w-5 h-5" />
-            ADD TO CART
-          </button>
-
-          <button
-            onClick={handleBuyNow}
-            className="w-full py-3.5 px-4 bg-[#F26E1D] hover:bg-[#d6590f] text-white rounded-xl font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25 transition-all active:scale-98"
-          >
-            <Zap className="w-5 h-5 fill-current" />
-            BUY NOW (অর্ডার করুন)
-          </button>
-        </div>
-      </div>
-
-      {/* Call to Order Banner */}
-      <div className="bg-[#fff9f5] border border-orange-200 rounded-xl p-3 flex items-center justify-between text-xs">
-        <div className="flex items-center gap-2 text-gray-800">
-          <PhoneCall className="w-4 h-4 text-[#F26E1D]" />
-          <span>ফোনে সরাসরি অর্ডার করতে কল করুন:</span>
-        </div>
         <a
-          href="tel:+8801800000000"
-          className="font-black text-[#F26E1D] hover:underline"
+          href={affiliateUrl}
+          target="_blank"
+          rel="nofollow noopener noreferrer"
+          className="w-full py-4 px-6 bg-gradient-to-r from-[#F26E1D] to-[#ff4747] hover:from-[#d8580b] hover:to-[#e03535] text-white rounded-2xl font-black text-base flex items-center justify-center gap-2.5 shadow-xl shadow-orange-500/25 transition-all transform active:scale-98 cursor-pointer group"
         >
-          01800-000000
+          <ShoppingCart className="w-5 h-5 group-hover:scale-110 transition-transform" />
+          <span>BUY ON ALIEXPRESS (CHECK TODAY&apos;S DEAL)</span>
+          <ExternalLink className="w-4 h-4 ml-1 opacity-90" />
         </a>
+
+        <p className="text-center text-[11px] text-gray-500 font-medium">
+          ⚡ Clicking above opens the official AliExpress product deal in a new tab.
+        </p>
       </div>
 
-      {/* Delivery Guarantee Info */}
-      <div className="p-3.5 bg-gray-50 rounded-xl border border-gray-100 text-xs text-gray-600 space-y-2">
-        <div className="flex items-center gap-2">
-          <Truck className="w-4 h-4 text-[#02718f] shrink-0" />
-          <span>ডেলিভারি চার্জ: ঢাকার ভিতরে ৳৬০, ঢাকার বাইরে ৳১০০</span>
-        </div>
-        <div className="flex items-center gap-2">
+      {/* 5. AliExpress Buyer Protection & Shipping Highlights */}
+      <div className="p-4 bg-gray-50/80 rounded-2xl border border-gray-200/70 text-xs text-gray-600 space-y-2.5">
+        <div className="flex items-center gap-2.5 text-gray-800 font-semibold">
           <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>পণ্য হাতে পেয়ে চেক করে সম্পূর্ণ মূল্য পরিশোধ করার সুবিধা (ক্যাশ অন ডেলিভারি)</span>
+          <span>AliExpress Official Buyer Protection (Money Back Guarantee)</span>
         </div>
+        <div className="flex items-center gap-2.5">
+          <Truck className="w-4 h-4 text-[#02718f] shrink-0" />
+          <span>Global Tracked Shipping to USA, UK, Europe, Australia &amp; 150+ Countries</span>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+          <span>Direct Factory Wholesale Pricing with Coupon Discounts</span>
+        </div>
+      </div>
+
+      {/* 6. FTC & Google SEO Affiliate Disclosure */}
+      <div className="p-3 bg-amber-50/50 rounded-xl border border-amber-200/60 text-[10px] text-amber-900 leading-relaxed">
+        <strong>Affiliate Disclosure:</strong> As an AliExpress affiliate partner, we may earn a small referral commission from qualifying purchases made through links on this site, at absolutely no additional cost to you. Prices and availability are subject to change on AliExpress.
       </div>
     </div>
   );

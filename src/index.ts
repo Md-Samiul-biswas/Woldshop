@@ -71,6 +71,8 @@ export default {
           rating_count: parseInt(p.rating_count || '1'),
           in_stock: p.stock_status === 'instock',
           is_flash_deal: Boolean(p.on_sale),
+          external_url: p.external_url || '',
+          button_text: p.button_text || 'Buy on AliExpress',
         }));
 
         return new Response(JSON.stringify({ success: true, products: formattedProducts }), {
