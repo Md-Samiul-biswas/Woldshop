@@ -39,6 +39,151 @@ export default {
       return new Response(null, { headers: corsHeaders });
     }
 
+    // SEO: robots.txt for Googlebot & web crawlers
+    if (url.pathname === '/robots.txt') {
+      const robotsTxt = `User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /cart
+Disallow: /checkout
+Disallow: /payment
+Disallow: /order-success
+Disallow: /my-account
+
+Sitemap: https://woldshop.samiulbiswas016.workers.dev/sitemap.xml
+`;
+      return new Response(robotsTxt, {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'public, max-age=86400',
+        },
+      });
+    }
+
+    // SEO: sitemap.xml for Google indexing
+    if (url.pathname === '/sitemap.xml') {
+      const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/shop</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/categories</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/product-category/smart-watch</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/product-category/headphone</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/product-category/blender</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/product-category/mobiles</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/product-category/home-gadgets</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/product-category/pet-care</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/product/anti-gravity-floating-water-drop-lamp-humidifier</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/product/3-in-1-foldable-magnetic-fast-wireless-charger</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/product/portable-usb-rechargeable-mini-smoothie-blender</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/product/anc-active-noise-cancelling-wireless-headphones</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/product/ultra-amoled-smart-watch-with-biometric-sensors</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/product/purepurr-3-in-1-steamy-pet-grooming-brush</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/about-us</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/contact-us</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/shipping</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/return-replacement</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/support</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/privacy-policy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://woldshop.samiulbiswas016.workers.dev/terms-conditions</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+</urlset>`;
+      return new Response(sitemapXml, {
+        headers: {
+          'Content-Type': 'application/xml; charset=utf-8',
+          'Cache-Control': 'public, max-age=86400',
+        },
+      });
+    }
+
     // 1. GET /api/products - Live products from WooCommerce
     if (url.pathname === '/api/products' && request.method === 'GET') {
       try {
