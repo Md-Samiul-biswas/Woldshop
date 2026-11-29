@@ -6,6 +6,11 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
   "vars": {
     "NEXT_PUBLIC_WC_STORE_URL": "https://shop.budgetchoicebd.com",
     "WC_STORE_URL": "https://shop.budgetchoicebd.com",

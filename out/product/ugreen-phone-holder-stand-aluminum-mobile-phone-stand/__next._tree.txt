@@ -1,0 +1,6 @@
+:HL["/_next/static/chunks/3og_rtlpi-grt.css","style"]
+:HL["/_next/static/media/07c7676b89ed2778-s.p.2bn3s6zvc0dyp.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"slug","t":"d","k":"ugreen-phone-holder-stand-aluminum-mobile-phone-stand","s":[]},"h":96,"c":"$Q3"}]]
+1:[["children",{"s":"product","h":96,"c":"$Q2"}]]
+0:{"b":"OwQb_b6gPoyA9JY3G2cF1","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
