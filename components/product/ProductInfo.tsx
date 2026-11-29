@@ -92,7 +92,7 @@ export default function ProductInfo({ product }: { product: Product }) {
         <a
           href={affiliateUrl}
           target="_blank"
-          rel="nofollow noopener noreferrer"
+          rel="nofollow sponsored noopener noreferrer"
           className="w-full py-3.5 sm:py-4 px-3 sm:px-6 bg-gradient-to-r from-[#F26E1D] to-[#ff4747] hover:from-[#d8580b] hover:to-[#e03535] text-white rounded-2xl font-black text-xs sm:text-base flex items-center justify-center gap-2 shadow-xl shadow-orange-500/25 transition-all transform active:scale-95 cursor-pointer group text-center"
         >
           <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 group-hover:scale-110 transition-transform shrink-0" />
@@ -138,7 +138,7 @@ export default function ProductInfo({ product }: { product: Product }) {
         <a
           href={affiliateUrl}
           target="_blank"
-          rel="nofollow noopener noreferrer"
+          rel="nofollow sponsored noopener noreferrer"
           className="flex-1 py-2.5 px-3 bg-gradient-to-r from-[#F26E1D] to-[#ff4747] text-white rounded-xl font-black text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 text-center cursor-pointer"
         >
           <ShoppingCart className="w-4 h-4 shrink-0" />

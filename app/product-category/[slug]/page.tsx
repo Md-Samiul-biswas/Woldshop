@@ -17,11 +17,26 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const category = CATEGORIES.find((c) => c.slug === slug);
-  if (!category) return { title: 'Category | ShopWorld' };
+  if (!category) return { title: 'Category Deals | ShopWorld' };
 
   return {
-    title: `${category.name} – Live Catalog | ShopWorld`,
-    description: `Shop genuine ${category.name} online with live stock and fast delivery.`,
+    title: `${category.name} – Best AliExpress Deals, Discounts & Reviews`,
+    description: `Discover the best rated ${category.name} from verified global suppliers. Direct wholesale deals with fast international shipping and buyer protection.`,
+    alternates: {
+      canonical: `https://woldshop.samiulbiswas016.workers.dev/product-category/${category.slug}`,
+    },
+    openGraph: {
+      title: `${category.name} – Best AliExpress Deals & Discounts | ShopWorld`,
+      description: `Browse trending ${category.name} with verified factory discounts and global delivery on ShopWorld.`,
+      url: `https://woldshop.samiulbiswas016.workers.dev/product-category/${category.slug}`,
+      siteName: 'ShopWorld',
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${category.name} Deals | ShopWorld`,
+      description: `Discover top rated ${category.name} at discount prices.`,
+    },
   };
 }
 
@@ -33,8 +48,37 @@ export default async function CategoryPage({ params }: Props) {
     notFound();
   }
 
+  const categoryBreadcrumbsJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://woldshop.samiulbiswas016.workers.dev',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Categories',
+        item: 'https://woldshop.samiulbiswas016.workers.dev/categories',
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: category.name,
+        item: `https://woldshop.samiulbiswas016.workers.dev/product-category/${category.slug}`,
+      },
+    ],
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(categoryBreadcrumbsJsonLd) }}
+      />
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-6">
         <Link href="/" className="hover:text-[#02718f] transition-colors">

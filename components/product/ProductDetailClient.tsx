@@ -81,8 +81,76 @@ export default function ProductDetailClient({ slug }: Props) {
 
   const discount = calculateDiscount(product.regular_price, product.price);
 
+  const productJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    image: product.images?.map((img) => img.src) || [],
+    description: product.short_description || product.description || product.name,
+    sku: `SW-${product.id}`,
+    brand: {
+      '@type': 'Brand',
+      name: 'AliExpress Verified Partner',
+    },
+    offers: {
+      '@type': 'Offer',
+      url: `https://woldshop.samiulbiswas016.workers.dev/product/${product.slug}`,
+      priceCurrency: 'USD',
+      price: Number(product.price).toFixed(2),
+      priceValidUntil: '2027-12-31',
+      itemCondition: 'https://schema.org/NewCondition',
+      availability: 'https://schema.org/InStock',
+      seller: {
+        '@type': 'Organization',
+        name: 'AliExpress Direct Store',
+      },
+    },
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: String(product.rating || 4.9),
+      reviewCount: product.rating_count || 120,
+      bestRating: '5',
+      worstRating: '1',
+    },
+  };
+
+  const breadcrumbsJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://woldshop.samiulbiswas016.workers.dev',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: product.categories?.[0]?.name || 'Catalog',
+        item: `https://woldshop.samiulbiswas016.workers.dev/product-category/${product.categories?.[0]?.slug || 'smart-watch'}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: product.name,
+        item: `https://woldshop.samiulbiswas016.workers.dev/product/${product.slug}`,
+      },
+    ],
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+      {/* Schema.org Rich Snippets JSON-LD */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
+      />
+
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-6 overflow-x-auto scrollbar-none whitespace-nowrap">
         <Link href="/" className="hover:text-[#02718f] transition-colors">

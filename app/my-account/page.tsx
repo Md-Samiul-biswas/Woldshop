@@ -1,9 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { User, Package, MapPin, Heart } from 'lucide-react';
+import type { Metadata } from 'next';
 
-export const metadata = {
-  title: 'My Account | Sale Bangladesh',
+export const metadata: Metadata = {
+  title: 'My Account | ShopWorld',
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function MyAccountPage() {

@@ -4,8 +4,18 @@ import Image from 'next/image';
 import { CATEGORIES } from '@/lib/mockData';
 
 export const metadata = {
-  title: 'All Categories | Sale Bangladesh',
-  description: 'Explore all product categories on Sale Bangladesh.',
+  title: 'All Product Categories & Collections | ShopWorld',
+  description:
+    'Browse all product collections on ShopWorld including Smart Watches, Wireless Headphones, Kitchen Blenders, Mobile Accessories, and Home Gadgets.',
+  alternates: {
+    canonical: 'https://woldshop.samiulbiswas016.workers.dev/categories',
+  },
+  openGraph: {
+    title: 'All Product Categories & Collections | ShopWorld',
+    description:
+      'Browse all product collections on ShopWorld including Smart Watches, Wireless Audio, Kitchen Appliances, and Mobile Gadgets.',
+    url: 'https://woldshop.samiulbiswas016.workers.dev/categories',
+  },
 };
 
 export default function CategoriesPage() {
