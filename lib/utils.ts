@@ -1,5 +1,8 @@
-export function formatPrice(amount: number): string {
-  return `৳${amount.toLocaleString('en-BD')}`;
+export function formatPrice(amount: number, currency = '$'): string {
+  if (currency === '$') {
+    return `$${amount.toFixed(2)}`;
+  }
+  return `${currency}${amount.toLocaleString('en-US')}`;
 }
 
 export function calculateDiscount(regularPrice: number, salePrice?: number): number {

@@ -24,60 +24,47 @@ export interface StoreSettings {
   email: string;
   address: string;
   footerAbout: string;
-  shippingInsideDhaka: number;
-  shippingOutsideDhaka: number;
+  currency: string;
+  shippingStandard?: number;
+  shippingExpress?: number;
+  shippingInsideDhaka?: number;
+  shippingOutsideDhaka?: number;
   heroSlides: HeroSlide[];
   headerLinks: NavLink[];
 }
 
 export const DEFAULT_SETTINGS: StoreSettings = {
   siteName: 'ShopWorld',
-  tagline: 'Premium Shopping',
+  tagline: 'PurePurr™ Pet Care',
   logoUrl: '',
-  hotline: '+880 1800-000000',
-  whatsapp: '+880 1800-000000',
-  announcement: 'Cash on Delivery Available Across Bangladesh',
-  email: 'support@shopworld.com',
-  address: 'Dhaka, Bangladesh',
-  footerAbout: 'ShopWorld is a trusted online marketplace. We deliver smart electronics, kitchen appliances, and lifestyle gadgets with lightning-fast delivery and secure checkout.',
-  shippingInsideDhaka: 60,
-  shippingOutsideDhaka: 100,
+  hotline: '+1 (800) 928-1420',
+  whatsapp: '+1 (800) 928-1420',
+  announcement: '🔥 FLASH SALE: 50% OFF TODAY ONLY + FREE US & GLOBAL SHIPPING!',
+  email: 'support@shopworld.store',
+  address: 'Sheridan, WY 82801, United States',
+  footerAbout: 'ShopWorld brings you PurePurr™ — the #1 viral 3-in-1 steamy pet grooming and de-shedding brush. Trusted by over 45,000+ happy cat and dog owners worldwide.',
+  currency: '$',
+  shippingStandard: 0,
+  shippingExpress: 4.99,
+  shippingInsideDhaka: 0,
+  shippingOutsideDhaka: 4.99,
   heroSlides: [
     {
       id: 1,
-      badge: 'TRENDING GADGET',
-      title: 'Fresh starts.\nEasy blends.',
-      subtitle: 'Rechargeable portable USB blenders for fresh smoothies anywhere.',
-      image: 'https://images.unsplash.com/photo-1570222094114-d054a817e56b?w=800&auto=format&fit=crop&q=80',
-      link: '/shop',
+      badge: 'TIKTOK VIRAL WINNER • 50% OFF',
+      title: 'Stress-Free Grooming.\nZero Flying Fur.',
+      subtitle: 'The revolutionary 3-in-1 steamy electric mist brush that gently removes loose hair while giving your pet a relaxing spa massage.',
+      image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=800&auto=format&fit=crop&q=80',
+      link: '#overview',
       bgGradient: 'from-[#02718f] via-[#045065] to-[#081621]',
-    },
-    {
-      id: 2,
-      badge: 'AUDIO ESSENTIALS',
-      title: 'Spend less.\nHear more.',
-      subtitle: 'Active noise cancelling wireless headphones with 20h playtime.',
-      image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80',
-      link: '/shop',
-      bgGradient: 'from-[#081621] via-[#112233] to-[#F26E1D]/80',
-    },
-    {
-      id: 3,
-      badge: 'SMART LIFESTYLE',
-      title: 'Track your health.\nLive better.',
-      subtitle: 'Advanced smart watches with heart-rate & biometric sensors.',
-      image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80',
-      link: '/shop',
-      bgGradient: 'from-[#1a3a4b] via-[#02718f] to-[#081621]',
     },
   ],
   headerLinks: [
-    { id: 1, title: 'All Deals', url: '/shop' },
-    { id: 2, title: 'Smart Watches', url: '/product-category/smart-watch' },
-    { id: 3, title: 'Headphones & Audio', url: '/product-category/headphone' },
-    { id: 4, title: 'Kitchen & Blenders', url: '/product-category/blender' },
-    { id: 5, title: 'Phones & Accessories', url: '/product-category/mobiles' },
-    { id: 6, title: 'Cameras & Gadgets', url: '/shop' },
+    { id: 1, title: 'Overview', url: '#overview' },
+    { id: 2, title: 'Features', url: '#features' },
+    { id: 3, title: 'How It Works', url: '#how-it-works' },
+    { id: 4, title: 'Customer Reviews', url: '#reviews' },
+    { id: 5, title: 'FAQ', url: '#faq' },
   ],
 };
 

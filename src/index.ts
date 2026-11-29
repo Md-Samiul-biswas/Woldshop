@@ -54,7 +54,7 @@ export default {
           short_description: p.short_description?.replace(/<[^>]*>?/gm, '') || '',
           images: p.images?.length > 0 
             ? p.images.map((img: any) => ({ id: img.id, src: img.src, alt: img.alt || p.name }))
-            : [{ id: 1, src: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600', alt: p.name }],
+            : [{ id: 1, src: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=800', alt: p.name }],
           categories: p.categories?.map((c: any) => ({ id: c.id, name: c.name, slug: c.slug })) || [],
           rating: parseFloat(p.average_rating || '5'),
           rating_count: parseInt(p.rating_count || '1'),
