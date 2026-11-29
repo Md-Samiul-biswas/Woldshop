@@ -1,0 +1,57 @@
+[
+  {
+    "id": "SW-894210",
+    "customer": {
+      "fullName": "Tanvir Hossain",
+      "phoneNumber": "01711223344",
+      "address": "House # 42, Road # 7, Dhanmondi, Dhaka",
+      "deliveryArea": "inside_dhaka",
+      "deliveryCharge": 60,
+      "paymentMethod": "cod",
+      "notes": "Call before delivery"
+    },
+    "items": [
+      {
+        "id": "101-Black-",
+        "productId": 101,
+        "name": "P9 Pro Max TWS Wireless Bluetooth Headphones",
+        "price": 1350,
+        "quantity": 1,
+        "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800",
+        "selectedColor": "Black"
+      }
+    ],
+    "subtotal": 1350,
+    "shipping": 60,
+    "total": 1410,
+    "status": "Pending",
+    "createdAt": "2026-11-29T03:08:28.569Z"
+  },
+  {
+    "id": "SW-772195",
+    "customer": {
+      "fullName": "Nusrat Jahan",
+      "phoneNumber": "01855667788",
+      "address": "Nasirabad Housing Society, Chattogram",
+      "deliveryArea": "outside_dhaka",
+      "deliveryCharge": 100,
+      "paymentMethod": "cod"
+    },
+    "items": [
+      {
+        "id": "102-Titanium Grey-",
+        "productId": 102,
+        "name": "X10 2-in-1 Smart Watch with Built-in Earbuds",
+        "price": 2650,
+        "quantity": 1,
+        "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800",
+        "selectedColor": "Titanium Grey"
+      }
+    ],
+    "subtotal": 2650,
+    "shipping": 100,
+    "total": 2750,
+    "status": "Confirmed",
+    "createdAt": "2026-11-28T07:08:28.574Z"
+  }
+]

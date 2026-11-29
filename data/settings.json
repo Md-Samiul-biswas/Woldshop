@@ -1,0 +1,13 @@
+{
+  "siteName": "ShopWorld",
+  "hotline": "+880 1800-000000",
+  "email": "support@shopworld.com",
+  "shippingInsideDhaka": 60,
+  "shippingOutsideDhaka": 100,
+  "currency": "\u09f3",
+  "dropshipSupplier": "CJdropshipping",
+  "autoSyncSupplier": false,
+  "wcStoreUrl": "https://shop.budgetchoicebd.com",
+  "wcConsumerKey": "ck_4b23d4cb4911bee05c9dc0f45fb1a288cf1b675e",
+  "wcConsumerSecret": "cs_cb188ae6afd61485614fa84b54aac5c0f93ae210"
+}
