@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "woldshop",
+  "compatibility_date": "2024-09-23",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "vars": {
+    "NEXT_PUBLIC_WC_STORE_URL": "https://shop.budgetchoicebd.com",
+    "WC_STORE_URL": "https://shop.budgetchoicebd.com",
+    "WC_CONSUMER_KEY": "ck_4b23d4cb4911bee05c9dc0f45fb1a288cf1b675e",
+    "WC_CONSUMER_SECRET": "cs_cb188ae6afd61485614fa84b54aac5c0f93ae210"
+  }
+}
