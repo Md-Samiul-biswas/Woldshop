@@ -1,27 +1,44 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Search, X, ArrowRight } from 'lucide-react';
 import { useCart } from '@/lib/cartContext';
-import { PRODUCTS } from '@/lib/mockData';
+import { Product } from '@/lib/types';
 import { formatPrice } from '@/lib/utils';
 
 export default function SearchModal() {
   const { isSearchOpen, setIsSearchOpen } = useCart();
   const [query, setQuery] = useState('');
+  const [products, setProducts] = useState<Product[]>([]);
+
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    async function fetchLiveProducts() {
+      try {
+        const res = await fetch('/api/products');
+        const data = await res.json();
+        if (data.products && Array.isArray(data.products)) {
+          setProducts(data.products);
+        }
+      } catch (e) {
+        console.error('Failed to load products for search:', e);
+      }
+    }
+    fetchLiveProducts();
+  }, [isSearchOpen]);
 
   const filteredProducts = useMemo(() => {
     if (!query.trim()) return [];
     const q = query.toLowerCase();
-    return PRODUCTS.filter(
+    return products.filter(
       (p) =>
         p.name.toLowerCase().includes(q) ||
-        p.categories.some((c) => c.name.toLowerCase().includes(q)) ||
+        p.categories?.some((c) => c.name.toLowerCase().includes(q)) ||
         p.short_description?.toLowerCase().includes(q)
     ).slice(0, 6);
-  }, [query]);
+  }, [query, products]);
 
   if (!isSearchOpen) return null;
 
@@ -41,13 +58,13 @@ export default function SearchModal() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search phones, earbuds, watches, blenders..."
+            placeholder="Search products by title or keyword..."
             className="w-full bg-transparent text-gray-900 placeholder-gray-400 focus:outline-hidden text-base"
             autoFocus
           />
           <button
             onClick={() => setIsSearchOpen(false)}
-            className="p-1.5 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors"
+            className="p-1.5 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -57,18 +74,7 @@ export default function SearchModal() {
         <div className="max-h-96 overflow-y-auto p-4">
           {query.trim() === '' ? (
             <div className="text-center py-8 text-gray-400">
-              <p className="text-sm">Start typing to search products across our catalog</p>
-              <div className="flex flex-wrap justify-center gap-2 mt-4">
-                {['Smartwatch', 'Headphones', 'Juicer Blender', 'Charger', 'Oppo'].map((tag) => (
-                  <button
-                    key={tag}
-                    onClick={() => setQuery(tag)}
-                    className="text-xs bg-gray-100 hover:bg-[#02718f] hover:text-white px-3 py-1.5 rounded-full text-gray-600 transition-colors"
-                  >
-                    {tag}
-                  </button>
-                ))}
-              </div>
+              <p className="text-sm">Start typing to search products across your live catalog</p>
             </div>
           ) : filteredProducts.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
