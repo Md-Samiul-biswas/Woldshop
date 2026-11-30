@@ -25,7 +25,7 @@ import {
 } from '@/lib/settings';
 
 export default function AdminSettingsPage() {
-  const [activeTab, setActiveTab] = useState<'branding' | 'slider' | 'header' | 'footer' | 'shipping'>('branding');
+  const [activeTab, setActiveTab] = useState<'branding' | 'slider' | 'header' | 'footer' | 'shipping' | 'affiliate'>('affiliate');
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -197,6 +197,18 @@ export default function AdminSettingsPage() {
         >
           <Truck className="w-4 h-4" />
           ডেলিভারি চার্জ
+        </button>
+
+        <button
+          onClick={() => setActiveTab('affiliate')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-colors cursor-pointer ${
+            activeTab === 'affiliate'
+              ? 'bg-[#F26E1D] text-white shadow-xs'
+              : 'text-gray-600 hover:bg-gray-100'
+          }`}
+        >
+          <ExternalLink className="w-4 h-4" />
+          AliExpress Affiliate কানেকশন
         </button>
       </div>
 
@@ -492,6 +504,73 @@ export default function AdminSettingsPage() {
                 className="w-full text-xs px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:border-[#02718f]"
               />
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 6: AliExpress Affiliate Integration */}
+      {activeTab === 'affiliate' && (
+        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-2xs space-y-5">
+          <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
+              <ExternalLink className="w-4 h-4 text-[#F26E1D]" /> AliExpress Affiliate অ্যাকাউন্ট কানেকশন
+            </h2>
+            <a
+              href="https://portals.aliexpress.com"
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs text-[#02718f] hover:underline font-bold flex items-center gap-1"
+            >
+              AliExpress Portals ওপেন করুন <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          <div className="p-4 bg-orange-50 border border-orange-200 rounded-2xl text-xs text-orange-950 space-y-1">
+            <p className="font-bold text-sm">💡 কীভাবে কমিশন ট্র্যাকিং কাজ করবে?</p>
+            <p>
+              AliExpress Portals-এ লগইন করার পর <strong>Tracking ID</strong> (বা Sub-ID) পাবেন। সেই আইডিটি নিচে বসিয়ে <strong>Save All Changes</strong> বাটনে ক্লিক করলেই আপনার স্টোরের সকল &ldquo;BUY ON ALIEXPRESS&rdquo; বাটন স্বয়ংক্রিয়ভাবে আপনার অ্যাফিলিয়েট ট্র্যাকিং কোড বহন করবে।
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">
+                AliExpress Affiliate Tracking ID (Sub-ID)
+              </label>
+              <input
+                type="text"
+                placeholder="যেমন: shopworld বা আপনার পোর্টাল ট্র্যাকিং আইডি"
+                value={settings.aliexpressTrackingId || ''}
+                onChange={(e) => setSettings({ ...settings, aliexpressTrackingId: e.target.value })}
+                className="w-full text-xs px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:border-[#02718f] focus:bg-white"
+              />
+              <p className="text-[11px] text-gray-400 mt-1">
+                এটি আপনার AliExpress Portals ড্যাশবোর্ডে পাবেন (Tools &gt; Tracking ID)।
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">
+                Custom Portals Link / Referral URL (Optional)
+              </label>
+              <input
+                type="url"
+                placeholder="https://s.click.aliexpress.com/..."
+                value={settings.aliexpressPortalUrl || ''}
+                onChange={(e) => setSettings({ ...settings, aliexpressPortalUrl: e.target.value })}
+                className="w-full text-xs px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:border-[#02718f] focus:bg-white"
+              />
+              <p className="text-[11px] text-gray-400 mt-1">
+                আপনার অ্যাফিলিয়েট মূল রেফারেল লিঙ্ক (যদি থাকে)।
+              </p>
+            </div>
+          </div>
+
+          <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 text-xs text-gray-600 space-y-2">
+            <h4 className="font-bold text-gray-800">নির্দিষ্ট কোনো প্রোডাক্টের স্পেসিফিক ডিল লিংক দিতে চান?</h4>
+            <p>
+              যেকোনো নির্দিষ্ট পণ্যের জন্য AliExpress Portals থেকে <strong>Link Generator</strong> দিয়ে শর্ট লিংক (যেমন <code>s.click.aliexpress.com/e/_XXXXXX</code>) নিয়ে ওয়ার্ডপ্রেস বা আমাদের অ্যাডমিন প্যানেলে পণ্যের <strong>External URL</strong> ফিল্ডে বসিয়ে দিলেই সেই পণ্যের জন্য সরাসরি ঐ লিংক কাজ করবে।
+            </p>
           </div>
         </div>
       )}

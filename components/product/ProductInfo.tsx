@@ -4,15 +4,25 @@ import React from 'react';
 import { Star, ExternalLink, ShieldCheck, Truck, Check, Sparkles, Tag, ShoppingCart } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { formatPrice, calculateDiscount } from '@/lib/utils';
+import { getStoreSettings } from '@/lib/settings';
 
 export default function ProductInfo({ product }: { product: Product }) {
   const discount = calculateDiscount(product.regular_price, product.price);
+  const [trackingId, setTrackingId] = React.useState<string>('');
 
-  // Generate AliExpress search / direct affiliate link
+  React.useEffect(() => {
+    const s = getStoreSettings();
+    if (s.aliexpressTrackingId) {
+      setTrackingId(s.aliexpressTrackingId);
+    }
+  }, []);
+
+  // Generate AliExpress search / direct affiliate link with Tracking ID
+  const trackingParam = trackingId ? `&tracking_id=${encodeURIComponent(trackingId)}` : '';
   const affiliateUrl =
     (product as any).external_url ||
     (product as any).affiliate_url ||
-    `https://www.aliexpress.com/wholesale?SearchText=${encodeURIComponent(product.name)}`;
+    `https://www.aliexpress.com/wholesale?SearchText=${encodeURIComponent(product.name)}${trackingParam}`;
 
   return (
     <div className="flex flex-col space-y-5">

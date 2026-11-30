@@ -25,6 +25,8 @@ export interface StoreSettings {
   address: string;
   footerAbout: string;
   currency: string;
+  aliexpressTrackingId?: string;
+  aliexpressPortalUrl?: string;
   shippingStandard?: number;
   shippingExpress?: number;
   shippingInsideDhaka?: number;
@@ -44,6 +46,8 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   address: 'Sheridan, WY 82801, United States',
   footerAbout: 'ShopWorld brings you PurePurr™ — the #1 viral 3-in-1 steamy pet grooming and de-shedding brush. Trusted by over 45,000+ happy cat and dog owners worldwide.',
   currency: '$',
+  aliexpressTrackingId: '',
+  aliexpressPortalUrl: '',
   shippingStandard: 0,
   shippingExpress: 4.99,
   shippingInsideDhaka: 0,
