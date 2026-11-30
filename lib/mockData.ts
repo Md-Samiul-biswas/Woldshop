@@ -1,4 +1,5 @@
 import { Product, Category } from './types';
+import { INITIAL_PRODUCTS } from './productsData';
 
 export const CATEGORIES: Category[] = [
   {
@@ -73,7 +74,7 @@ export const CATEGORIES: Category[] = [
   }
 ];
 
-export const PRODUCTS: Product[] = [];
+export const PRODUCTS: Product[] = INITIAL_PRODUCTS;
 
 export const HERO_SLIDES = [
   {

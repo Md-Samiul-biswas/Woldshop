@@ -20,6 +20,7 @@ export interface Product {
   categories: { id: number; name: string; slug: string }[];
   rating: number;
   rating_count: number;
+  orders_count?: string | number;
   stock_status: 'instock' | 'outofstock';
   in_stock?: boolean;
   is_flash_deal?: boolean;
@@ -30,6 +31,15 @@ export interface Product {
   }[];
   specifications?: Record<string, string>;
   brand?: string;
+  seller_name?: string;
+  store_badge?: string;
+  affiliate_url?: string;
+  external_url?: string;
+  button_text?: string;
+  shipping_info?: string;
+  delivery_time?: string;
+  buyer_protection?: string;
+  highlights?: string[];
 }
 
 export interface Category {

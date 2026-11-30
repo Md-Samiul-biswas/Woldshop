@@ -1,13 +1,14 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import ProductDetailClient from '@/components/product/ProductDetailClient';
+import { INITIAL_PRODUCTS } from '@/lib/productsData';
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  return [
+  const customSlugs = [
     { slug: 'item' },
     { slug: 'anti-gravity-floating-water-drop-lamp-humidifier' },
     { slug: '3-in-1-foldable-magnetic-fast-wireless-charger' },
@@ -16,6 +17,13 @@ export async function generateStaticParams() {
     { slug: 'ultra-amoled-smart-watch-with-biometric-sensors' },
     { slug: 'purepurr-3-in-1-steamy-pet-grooming-brush' },
   ];
+
+  const productSlugs = INITIAL_PRODUCTS.map((p) => ({ slug: p.slug }));
+  
+  // Combine unique slugs
+  const allSlugs = [...productSlugs, ...customSlugs];
+  const unique = Array.from(new Set(allSlugs.map((s) => s.slug))).map((slug) => ({ slug }));
+  return unique;
 }
 
 function formatTitle(slug: string): string {

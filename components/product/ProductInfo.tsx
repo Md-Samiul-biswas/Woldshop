@@ -44,8 +44,8 @@ export default function ProductInfo({ product }: { product: Product }) {
           {product.name}
         </h1>
 
-        {/* Rating & Social Proof */}
-        <div className="flex items-center gap-3 mt-2.5 text-xs text-gray-500">
+        {/* Rating, Orders & Social Proof */}
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-2.5 text-xs text-gray-500">
           <div className="flex items-center text-amber-400">
             {[...Array(5)].map((_, i) => (
               <Star
@@ -58,10 +58,17 @@ export default function ProductInfo({ product }: { product: Product }) {
               />
             ))}
             <span className="ml-1.5 text-gray-900 font-bold">{product.rating || 4.9}</span>
-            <span className="ml-1 text-gray-400">({product.rating_count || 120}+ AliExpress ratings)</span>
+            <span className="ml-1 text-gray-400">({product.rating_count || 120}+ reviews)</span>
           </div>
           <span>•</span>
-          <span className="text-emerald-700 font-semibold">Verified Global Supplier</span>
+          <span className="text-gray-700 font-bold bg-gray-100 px-2 py-0.5 rounded-md text-[11px]">
+            {product.orders_count || '1,000+ sold'}
+          </span>
+          <span>•</span>
+          <span className="text-emerald-700 font-semibold flex items-center gap-1">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            {product.seller_name || product.brand || 'Verified Global Supplier'}
+          </span>
         </div>
       </div>
 
@@ -69,7 +76,7 @@ export default function ProductInfo({ product }: { product: Product }) {
       <div className="p-4 sm:p-5 bg-gradient-to-r from-orange-50/60 to-amber-50/40 rounded-2xl border border-orange-200/80 flex items-center justify-between">
         <div>
           <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-0.5">
-            AliExpress Best Deal Price:
+            AliExpress Deal Price:
           </div>
           <div className="flex items-baseline gap-2.5">
             <span className="text-2xl sm:text-3xl font-black text-[#F26E1D]">
@@ -90,29 +97,43 @@ export default function ProductInfo({ product }: { product: Product }) {
         )}
       </div>
 
-      {/* 3. Short Description */}
+      {/* 3. Short Description & Highlights */}
       {product.short_description && (
         <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
           {product.short_description}
         </p>
       )}
 
+      {product.highlights && product.highlights.length > 0 && (
+        <div className="bg-gray-50/70 p-3.5 rounded-xl border border-gray-100 space-y-1.5">
+          <div className="text-[11px] font-bold text-gray-700 uppercase tracking-wide">
+            Key Features:
+          </div>
+          <ul className="text-xs text-gray-600 space-y-1 list-disc list-inside">
+            {product.highlights.map((h, i) => (
+              <li key={i}>{h}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* 4. PRIMARY ALIEXPRESS AFFILIATE CTA BUTTON */}
-      <div className="space-y-2.5 pt-2">
+      <div className="space-y-2 pt-2">
         <a
           href={affiliateUrl}
           target="_blank"
           rel="nofollow sponsored noopener noreferrer"
-          className="w-full py-3.5 sm:py-4 px-3 sm:px-6 bg-gradient-to-r from-[#F26E1D] to-[#ff4747] hover:from-[#d8580b] hover:to-[#e03535] text-white rounded-2xl font-black text-xs sm:text-base flex items-center justify-center gap-2 shadow-xl shadow-orange-500/25 transition-all transform active:scale-95 cursor-pointer group text-center"
+          className="w-full py-4 px-4 sm:px-8 bg-gradient-to-r from-[#F26E1D] to-[#ff4747] hover:from-[#d8580b] hover:to-[#e03535] text-white rounded-2xl font-black text-sm sm:text-lg flex items-center justify-center gap-2.5 shadow-xl shadow-orange-500/30 transition-all transform hover:-translate-y-0.5 active:translate-y-0 active:scale-98 cursor-pointer group text-center"
         >
-          <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 group-hover:scale-110 transition-transform shrink-0" />
-          <span className="truncate sm:overflow-visible">BUY ON ALIEXPRESS • VIEW DEAL</span>
-          <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 opacity-90 shrink-0" />
+          <ShoppingCart className="w-5 h-5 group-hover:scale-110 transition-transform shrink-0" />
+          <span className="tracking-wide">{product.button_text || 'BUY NOW ON ALIEXPRESS'}</span>
+          <ExternalLink className="w-4 h-4 opacity-90 shrink-0" />
         </a>
 
-        <p className="text-center text-[11px] text-gray-500 font-medium">
-          ⚡ Clicking above opens the official AliExpress product deal in a new tab.
-        </p>
+        <div className="flex items-center justify-center gap-2 text-[11px] text-gray-500 font-medium pt-1 text-center">
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <span>🔒 100% Secure Checkout on official AliExpress • Buyer Protection Included</span>
+        </div>
       </div>
 
       {/* 5. AliExpress Buyer Protection & Shipping Highlights */}

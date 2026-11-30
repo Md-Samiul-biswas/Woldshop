@@ -88,7 +88,7 @@ export default function ProductCard({ product }: { product: Product }) {
             className="w-full py-2 px-3 bg-gradient-to-r from-[#F26E1D] to-[#ff4747] hover:from-[#d8580b] hover:to-[#e03535] active:scale-95 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-xs"
             aria-label="View AliExpress Deal"
           >
-            <span>View Deal</span>
+            <span>Buy on AliExpress</span>
             <ExternalLink className="w-3.5 h-3.5 shrink-0" />
           </Link>
         </div>

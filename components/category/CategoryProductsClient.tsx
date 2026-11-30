@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { PackageOpen, RefreshCw } from 'lucide-react';
 import { Product } from '@/lib/types';
+import { getClientProducts } from '@/lib/productsStorage';
 import ProductCard from '@/components/product/ProductCard';
 
 interface Props {
@@ -12,25 +13,27 @@ interface Props {
 }
 
 export default function CategoryProductsClient({ categorySlug, categoryName }: Props) {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<Product[]>(() => {
+    const list = getClientProducts();
+    return list.filter((p: Product) =>
+      p.categories && p.categories.some((c) => c.slug === categorySlug || c.name.toLowerCase() === categoryName.toLowerCase())
+    );
+  });
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     async function loadProducts() {
       try {
-        setLoading(true);
         const res = await fetch('/api/products');
         const data = await res.json();
-        if (data.products && Array.isArray(data.products)) {
+        if (data.products && Array.isArray(data.products) && data.products.length > 0) {
           const filtered = data.products.filter((p: Product) =>
             p.categories && p.categories.some((c) => c.slug === categorySlug || c.name.toLowerCase() === categoryName.toLowerCase())
           );
           setProducts(filtered);
         }
       } catch (err) {
-        console.error('Failed to load category products:', err);
-      } finally {
-        setLoading(false);
+        console.warn('Failed to fetch from API, using client products');
       }
     }
     loadProducts();

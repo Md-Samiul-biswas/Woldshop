@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChevronRight, PackageOpen, RefreshCw } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { calculateDiscount } from '@/lib/utils';
+import { getClientProducts } from '@/lib/productsStorage';
 import ImageGallery from '@/components/product/ImageGallery';
 import ProductInfo from '@/components/product/ProductInfo';
 import ProductTabs from '@/components/product/ProductTabs';
@@ -15,33 +16,57 @@ interface Props {
 }
 
 export default function ProductDetailClient({ slug }: Props) {
-  const [product, setProduct] = useState<Product | null>(null);
+  const [product, setProduct] = useState<Product | null>(() => {
+    const list = getClientProducts();
+    let targetSlug = slug;
+    if (typeof window !== 'undefined') {
+      const parts = window.location.pathname.split('/product/');
+      if (parts.length > 1 && parts[1]) {
+        targetSlug = decodeURIComponent(parts[1].replace(/\/$/, ''));
+      }
+    }
+    return list.find((p: Product) => p.slug === targetSlug || String(p.id) === targetSlug) || null;
+  });
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!product);
 
   useEffect(() => {
     async function loadProduct() {
       try {
-        setLoading(true);
-        const res = await fetch('/api/products');
-        const data = await res.json();
-        if (data.products && Array.isArray(data.products)) {
-          const found = data.products.find(
-            (p: Product) => p.slug === slug || String(p.id) === slug
-          );
-          if (found) {
-            setProduct(found);
-            const related = data.products
-              .filter(
-                (p: Product) =>
-                  p.id !== found.id &&
-                  p.categories?.some((c) =>
-                    found.categories?.some((fc: any) => fc.slug === c.slug)
-                  )
-              )
-              .slice(0, 5);
-            setRelatedProducts(related);
+        let list = getClientProducts();
+        try {
+          const res = await fetch('/api/products');
+          const data = await res.json();
+          if (data.products && Array.isArray(data.products) && data.products.length > 0) {
+            list = data.products;
           }
+        } catch (fetchErr) {
+          // ignore API error, rely on list
+        }
+
+        let targetSlug = slug;
+        if (typeof window !== 'undefined') {
+          const parts = window.location.pathname.split('/product/');
+          if (parts.length > 1 && parts[1]) {
+            targetSlug = decodeURIComponent(parts[1].replace(/\/$/, ''));
+          }
+        }
+
+        const found = list.find(
+          (p: Product) => p.slug === targetSlug || String(p.id) === targetSlug
+        );
+        if (found) {
+          setProduct(found);
+          const related = list
+            .filter(
+              (p: Product) =>
+                p.id !== found.id &&
+                p.categories?.some((c) =>
+                  found.categories?.some((fc: any) => fc.slug === c.slug)
+                )
+            )
+            .slice(0, 5);
+          setRelatedProducts(related);
         }
       } catch (err) {
         console.error('Error fetching product details:', err);

@@ -15,10 +15,11 @@ import {
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import { StoredOrder } from '@/lib/db';
+import { getClientProducts } from '@/lib/productsStorage';
 
 export default function AdminDashboardPage() {
   const [orders, setOrders] = useState<StoredOrder[]>([]);
-  const [productsCount, setProductsCount] = useState(0);
+  const [productsCount, setProductsCount] = useState(() => getClientProducts().length);
   const [loading, setLoading] = useState(true);
 
   const fetchData = async () => {

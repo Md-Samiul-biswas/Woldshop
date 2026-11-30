@@ -20,8 +20,9 @@ This document contains the complete architectural, deployment, and operational c
 | :--- | :--- | :--- |
 | **Live Storefront** | [https://woldshop.samiulbiswas016.workers.dev](https://woldshop.samiulbiswas016.workers.dev) | Deployed on Cloudflare Workers |
 | **All Products Catalog** | [https://woldshop.samiulbiswas016.workers.dev/shop](https://woldshop.samiulbiswas016.workers.dev/shop) | Category filtering & sorting |
-| **Admin Panel** | [https://woldshop.samiulbiswas016.workers.dev/admin](https://woldshop.samiulbiswas016.workers.dev/admin) | Protected admin dashboard |
-| **WordPress Backend** | [https://shop.budgetchoicebd.com/wp-admin/](https://shop.budgetchoicebd.com/wp-admin/) | Headless WooCommerce CMS |
+| **Admin Panel** | [https://woldshop.samiulbiswas016.workers.dev/admin](https://woldshop.samiulbiswas016.workers.dev/admin) | Protected admin dashboard (AliExpress Product Manager) |
+| **Product Uploader** | [https://woldshop.samiulbiswas016.workers.dev/admin/products/new](https://woldshop.samiulbiswas016.workers.dev/admin/products/new) | Full AliExpress Details & Affiliate Link Uploader |
+| **Architecture** | **100% Standalone Next.js** | Decoupled from WordPress; zero hosting costs, edge-fast |
 | **GitHub Repository** | [https://github.com/Md-Samiul-biswas/Woldshop](https://github.com/Md-Samiul-biswas/Woldshop) | `main` branch triggers auto-deploy |
 
 ---

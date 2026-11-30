@@ -5,23 +5,25 @@ import Link from 'next/link';
 import { ChevronRight, Filter, PackageOpen, RefreshCw } from 'lucide-react';
 import { CATEGORIES } from '@/lib/mockData';
 import { Product } from '@/lib/types';
+import { getClientProducts } from '@/lib/productsStorage';
 import ProductCard from '@/components/product/ProductCard';
 
 export default function ShopPage() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<Product[]>(() => getClientProducts());
+  const [loading, setLoading] = useState(products.length === 0);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('featured');
 
   useEffect(() => {
     async function loadProducts() {
       try {
-        setLoading(true);
         const res = await fetch('/api/products');
         const data = await res.json();
-        if (data.products) setProducts(data.products);
+        if (data.products && Array.isArray(data.products) && data.products.length > 0) {
+          setProducts(data.products);
+        }
       } catch (e) {
-        console.error(e);
+        console.warn('Shop using cached products');
       } finally {
         setLoading(false);
       }

@@ -1,32 +1,17 @@
+import { INITIAL_PRODUCTS } from '../lib/productsData';
+import { Product } from '../lib/types';
+
 export interface Env {
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
-  NEXT_PUBLIC_WC_STORE_URL?: string;
-  WC_STORE_URL?: string;
-  WC_CONSUMER_KEY?: string;
-  WC_CONSUMER_SECRET?: string;
 }
 
-function getProductImage(name: string): string {
-  const n = name.toLowerCase();
-  if (n.includes('watch')) return 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800';
-  if (n.includes('headphone') || n.includes('audio') || n.includes('anc')) return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800';
-  if (n.includes('blender') || n.includes('juicer')) return 'https://images.unsplash.com/photo-1570222094114-d054a817e56b?w=800';
-  if (n.includes('charger') || n.includes('wireless') || n.includes('stand')) return 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=800';
-  if (n.includes('humidifier') || n.includes('lamp') || n.includes('drop')) return 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800';
-  if (n.includes('pet') || n.includes('brush') || n.includes('cat') || n.includes('dog') || n.includes('purepurr')) return 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=800';
-  return 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=800';
-}
+let workerProducts: Product[] = [...INITIAL_PRODUCTS];
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-
-    const consumerKey = env.WC_CONSUMER_KEY || 'ck_4b23d4cb4911bee05c9dc0f45fb1a288cf1b675e';
-    const consumerSecret = env.WC_CONSUMER_SECRET || 'cs_cb188ae6afd61485614fa84b54aac5c0f93ae210';
-    const storeUrl = env.WC_STORE_URL || 'https://shop.budgetchoicebd.com';
-    const auth = btoa(`${consumerKey}:${consumerSecret}`);
 
     const corsHeaders = {
       'Content-Type': 'application/json',
@@ -184,54 +169,14 @@ Sitemap: https://woldshop.samiulbiswas016.workers.dev/sitemap.xml
       });
     }
 
-    // 1. GET /api/products - Live products from WooCommerce
+    // 1. GET /api/products - Standalone edge product catalog
     if (url.pathname === '/api/products' && request.method === 'GET') {
-      try {
-        const wcRes = await fetch(`${storeUrl}/wp-json/wc/v3/products?per_page=100&status=publish`, {
-          headers: {
-            'Authorization': `Basic ${auth}`,
-            'User-Agent': 'ShopWorld-Cloudflare-Worker/1.0',
-          },
-        });
-
-        if (!wcRes.ok) {
-          throw new Error(`WooCommerce responded with status: ${wcRes.status}`);
-        }
-
-        const wcProducts: any = await wcRes.json();
-
-        const formattedProducts = wcProducts.map((p: any) => ({
-          id: p.id,
-          name: p.name,
-          slug: p.slug,
-          price: parseFloat(p.price || p.regular_price || '0'),
-          regular_price: parseFloat(p.regular_price || p.price || '0'),
-          description: p.description?.replace(/<[^>]*>?/gm, '') || p.name,
-          short_description: p.short_description?.replace(/<[^>]*>?/gm, '') || '',
-          images: p.images?.length > 0 
-            ? p.images.map((img: any) => ({ id: img.id, src: img.src, alt: img.alt || p.name }))
-            : [{ id: 1, src: getProductImage(p.name), alt: p.name }],
-          categories: p.categories?.map((c: any) => ({ id: c.id, name: c.name, slug: c.slug })) || [],
-          rating: parseFloat(p.average_rating || '5'),
-          rating_count: parseInt(p.rating_count || '1'),
-          in_stock: p.stock_status === 'instock',
-          is_flash_deal: Boolean(p.on_sale),
-          external_url: p.external_url || '',
-          button_text: p.button_text || 'Buy on AliExpress',
-        }));
-
-        return new Response(JSON.stringify({ success: true, products: formattedProducts }), {
-          headers: corsHeaders,
-        });
-      } catch (err: any) {
-        return new Response(JSON.stringify({ success: false, error: err.message, products: [] }), {
-          status: 500,
-          headers: corsHeaders,
-        });
-      }
+      return new Response(JSON.stringify({ success: true, products: workerProducts }), {
+        headers: corsHeaders,
+      });
     }
 
-    // 2. DELETE /api/products/:id - Delete product from WooCommerce
+    // 2. DELETE /api/products/:id - Delete product
     if (url.pathname.startsWith('/api/products') && request.method === 'DELETE') {
       try {
         const parts = url.pathname.split('/');
@@ -244,16 +189,8 @@ Sitemap: https://woldshop.samiulbiswas016.workers.dev/sitemap.xml
           });
         }
 
-        const wcRes = await fetch(`${storeUrl}/wp-json/wc/v3/products/${id}?force=true`, {
-          method: 'DELETE',
-          headers: {
-            'Authorization': `Basic ${auth}`,
-            'User-Agent': 'ShopWorld-Cloudflare-Worker/1.0',
-          },
-        });
-
-        const wcData = await wcRes.json();
-        return new Response(JSON.stringify({ success: true, deleted: wcData }), {
+        workerProducts = workerProducts.filter((p) => String(p.id) !== String(id));
+        return new Response(JSON.stringify({ success: true, message: 'Product deleted' }), {
           headers: corsHeaders,
         });
       } catch (err: any) {
@@ -264,109 +201,127 @@ Sitemap: https://woldshop.samiulbiswas016.workers.dev/sitemap.xml
       }
     }
 
-    // 3. POST /api/products - Create product in WooCommerce
+    // 3. POST /api/products - Create or Update product with full AliExpress details
     if (url.pathname === '/api/products' && request.method === 'POST') {
       try {
         const body: any = await request.json();
-        const wcRes = await fetch(`${storeUrl}/wp-json/wc/v3/products`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Basic ${auth}`,
-            'Content-Type': 'application/json',
-            'User-Agent': 'ShopWorld-Cloudflare-Worker/1.0',
-          },
-          body: JSON.stringify({
-            name: body.name,
-            type: 'simple',
-            regular_price: String(body.regular_price || body.price),
-            sale_price: String(body.price),
-            description: body.description || body.name,
-            short_description: body.short_description || '',
-            images: body.images?.map((url: string) => ({ src: url })) || [],
-          }),
-        });
 
-        const newProd = await wcRes.json();
-        return new Response(JSON.stringify({ success: true, product: newProd }), {
-          headers: corsHeaders,
-        });
-      } catch (err: any) {
-        return new Response(JSON.stringify({ success: false, error: err.message }), {
-          status: 500,
-          headers: corsHeaders,
-        });
-      }
-    }
+        // Check if updating an existing product
+        if (body.id) {
+          const idx = workerProducts.findIndex((p) => String(p.id) === String(body.id));
+          if (idx !== -1) {
+            workerProducts[idx] = { ...workerProducts[idx], ...body };
+            return new Response(JSON.stringify({ success: true, product: workerProducts[idx] }), {
+              headers: corsHeaders,
+            });
+          }
+        }
 
-    // 4. POST /api/orders - Checkout order sync to WooCommerce
-    if (url.pathname === '/api/orders' && request.method === 'POST') {
-      try {
-        const body: any = await request.json();
-        const { customer, items, subtotal, shipping, total, orderId } = body;
+        const newId = Date.now();
+        const fallbackSlug = (body.name || 'product')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '');
 
-        const wcPayload = {
-          payment_method: 'cod',
-          payment_method_title: 'Cash on Delivery',
-          set_paid: false,
-          billing: {
-            first_name: customer?.fullName || 'Customer',
-            phone: customer?.phoneNumber || '',
-            address_1: customer?.address || '',
-          },
-          shipping: {
-            first_name: customer?.fullName || 'Customer',
-            address_1: customer?.address || '',
-          },
-          line_items: (items || []).map((item: any) => ({
-            product_id: item.id,
-            quantity: item.quantity,
-          })),
-          shipping_lines: [
+        const newProduct: Product = {
+          id: newId,
+          name: body.name,
+          slug: body.slug || fallbackSlug,
+          price: parseFloat(body.price) || 0,
+          regular_price: parseFloat(body.regular_price) || parseFloat(body.price) || 0,
+          sale_price: body.price ? parseFloat(body.price) : undefined,
+          on_sale: Boolean(body.regular_price && body.regular_price > body.price),
+          featured: Boolean(body.featured),
+          is_flash_deal: Boolean(body.is_flash_deal),
+          short_description: body.short_description || '',
+          description: body.description || body.short_description || body.name,
+          brand: body.brand || 'AliExpress Official',
+          seller_name: body.seller_name || body.brand || 'Verified Global Store',
+          store_badge: body.store_badge || 'AliExpress Top Brand',
+          sku: body.sku || `ALI-${Math.floor(1000 + Math.random() * 9000)}`,
+          stock_status: body.stock_status || 'instock',
+          in_stock: true,
+          rating: parseFloat(body.rating) || 4.9,
+          rating_count: parseInt(body.rating_count) || 120,
+          orders_count: body.orders_count || '1,000+ sold',
+          shipping_info: body.shipping_info || 'Free Global Tracked Shipping',
+          delivery_time: body.delivery_time || '7-12 Days Delivery',
+          buyer_protection: body.buyer_protection || 'AliExpress 75-Day Buyer Protection Guarantee',
+          button_text: body.button_text || 'BUY NOW ON ALIEXPRESS',
+          affiliate_url: body.affiliate_url || body.external_url || '',
+          external_url: body.external_url || body.affiliate_url || '',
+          highlights: Array.isArray(body.highlights) ? body.highlights : (body.highlights ? [body.highlights] : []),
+          images: Array.isArray(body.images) && body.images.length > 0
+            ? body.images.map((img: any, i: number) => typeof img === 'string' ? { id: i + 1, src: img, alt: body.name } : img)
+            : [{ id: 1, src: body.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800', alt: body.name }],
+          categories: [
             {
-              method_id: 'flat_rate',
-              method_title: 'Delivery Charge',
-              total: String(shipping || 60),
+              id: 1,
+              name: body.categoryName || 'General',
+              slug: body.categorySlug || 'general',
             },
           ],
         };
 
-        const wcRes = await fetch(`${storeUrl}/wp-json/wc/v3/orders`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Basic ${auth}`,
-            'Content-Type': 'application/json',
-            'User-Agent': 'ShopWorld-Cloudflare-Worker/1.0',
-          },
-          body: JSON.stringify(wcPayload),
+        workerProducts = [newProduct, ...workerProducts];
+
+        return new Response(JSON.stringify({ success: true, product: newProduct }), {
+          headers: corsHeaders,
         });
-
-        const wcData = await wcRes.json();
-
-        return new Response(
-          JSON.stringify({
-            success: true,
-            order: {
-              id: orderId,
-              customer,
-              items,
-              subtotal,
-              shipping,
-              total,
-              wcOrderId: (wcData as any)?.id,
-            },
-          }),
-          { headers: corsHeaders }
-        );
       } catch (err: any) {
-        return new Response(
-          JSON.stringify({ success: false, error: err.message }),
-          { status: 500, headers: corsHeaders }
-        );
+        return new Response(JSON.stringify({ success: false, error: err.message }), {
+          status: 500,
+          headers: corsHeaders,
+        });
       }
     }
 
-    // 5. Serve the Next.js static storefront frontend from ASSETS
+    // 5. Serve the Next.js static storefront frontend from ASSETS with clean HTML rewrites
     if (env.ASSETS) {
+      const pathname = url.pathname;
+      const hasExtension = /\.[a-zA-Z0-9]+$/.test(pathname);
+
+      // If it has an extension (like .js, .css, .png, .jpg, .svg, .json, .txt, etc.), fetch directly
+      if (hasExtension || pathname === '/') {
+        return env.ASSETS.fetch(request);
+      }
+
+      const cleanPath = pathname.replace(/\/$/, '');
+
+      // 5.1 Try direct static HTML file (e.g. /shop -> /shop.html)
+      const htmlUrl = new URL(request.url);
+      htmlUrl.pathname = `${cleanPath}.html`;
+      const htmlRes = await env.ASSETS.fetch(new Request(htmlUrl.toString(), request));
+      if (htmlRes.status === 200) {
+        const headers = new Headers(htmlRes.headers);
+        headers.set('Content-Type', 'text/html; charset=utf-8');
+        return new Response(htmlRes.body, { status: 200, headers });
+      }
+
+      // 5.2 Try directory index (e.g. /shop -> /shop/index.html)
+      const indexUrl = new URL(request.url);
+      indexUrl.pathname = `${cleanPath}/index.html`;
+      const indexRes = await env.ASSETS.fetch(new Request(indexUrl.toString(), request));
+      if (indexRes.status === 200) {
+        const headers = new Headers(indexRes.headers);
+        headers.set('Content-Type', 'text/html; charset=utf-8');
+        return new Response(indexRes.body, { status: 200, headers });
+      }
+
+      // 5.3 Dynamic Product Route fallback:
+      // If visiting /product/[any-slug], serve the product detail page template so client hydrates it
+      if (pathname.startsWith('/product/')) {
+        const productTemplateUrl = new URL(request.url);
+        productTemplateUrl.pathname = '/product/item.html';
+        const pRes = await env.ASSETS.fetch(new Request(productTemplateUrl.toString(), request));
+        if (pRes.status === 200) {
+          const headers = new Headers(pRes.headers);
+          headers.set('Content-Type', 'text/html; charset=utf-8');
+          return new Response(pRes.body, { status: 200, headers });
+        }
+      }
+
+      // 5.4 Fallback to default asset fetch (e.g. SPA fallback)
       return env.ASSETS.fetch(request);
     }
 

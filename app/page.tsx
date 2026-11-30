@@ -9,23 +9,23 @@ import CategoryIcons from '@/components/home/CategoryIcons';
 import ProductCard from '@/components/product/ProductCard';
 import { Product } from '@/lib/types';
 import { CATEGORIES } from '@/lib/mockData';
+import { getClientProducts } from '@/lib/productsStorage';
 
 export default function HomePage() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<Product[]>(() => getClientProducts());
+  const [loading, setLoading] = useState(products.length === 0);
   const [activeCategory, setActiveCategory] = useState<string>('all');
 
   useEffect(() => {
     async function fetchProducts() {
       try {
-        setLoading(true);
         const res = await fetch('/api/products');
         const data = await res.json();
-        if (data.products && Array.isArray(data.products)) {
+        if (data.products && Array.isArray(data.products) && data.products.length > 0) {
           setProducts(data.products);
         }
       } catch (err) {
-        console.error('Failed to load products:', err);
+        console.warn('Using client products fallback on homepage');
       } finally {
         setLoading(false);
       }
@@ -58,10 +58,10 @@ export default function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 border-b border-gray-100 pb-3">
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-gray-950 flex items-center gap-2">
-              <Flame className="w-5 h-5 text-[#F26E1D]" /> Trending Dropshipping Products
+              <Flame className="w-5 h-5 text-[#F26E1D]" /> Top Trending AliExpress Deals
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              Live products synced directly from your WooCommerce &amp; CJdropshipping catalog
+              Curated viral tech, smart gadgets, and trending products direct from verified AliExpress suppliers
             </p>
           </div>
 

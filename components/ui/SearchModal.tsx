@@ -6,12 +6,13 @@ import Image from 'next/image';
 import { Search, X, ArrowRight } from 'lucide-react';
 import { useCart } from '@/lib/cartContext';
 import { Product } from '@/lib/types';
+import { getClientProducts } from '@/lib/productsStorage';
 import { formatPrice } from '@/lib/utils';
 
 export default function SearchModal() {
   const { isSearchOpen, setIsSearchOpen } = useCart();
   const [query, setQuery] = useState('');
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>(() => getClientProducts());
 
   useEffect(() => {
     if (!isSearchOpen) return;
@@ -19,11 +20,11 @@ export default function SearchModal() {
       try {
         const res = await fetch('/api/products');
         const data = await res.json();
-        if (data.products && Array.isArray(data.products)) {
+        if (data.products && Array.isArray(data.products) && data.products.length > 0) {
           setProducts(data.products);
         }
       } catch (e) {
-        console.error('Failed to load products for search:', e);
+        console.warn('Search using cached products');
       }
     }
     fetchLiveProducts();
